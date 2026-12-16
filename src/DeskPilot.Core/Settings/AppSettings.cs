@@ -17,6 +17,8 @@ public sealed class AppSettings
     public ScreenSettings Screen { get; set; } = new();
     public UiSettings Ui { get; set; } = new();
     public PromptSettings Prompt { get; set; } = new();
+    /// <summary>Optional Primavera P6 / Excel specialist mode (off by default).</summary>
+    public P6AgentSettings P6Agent { get; set; } = new();
 
     [JsonIgnore]
     public ProviderProfile? ActiveProfile =>

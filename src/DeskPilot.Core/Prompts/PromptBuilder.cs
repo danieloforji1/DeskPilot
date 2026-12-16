@@ -6,13 +6,15 @@ using DeskPilot.Core.Settings;
 namespace DeskPilot.Core.Prompts;
 
 /// <param name="ScreenDescription">e.g. "screenshots are 1280x720 and show monitor 1 (2560x1440 physical pixels)".</param>
+/// <param name="P6Overlay">Optional P6 specialist system-prompt section when P6 agent mode is enabled.</param>
 public sealed record PromptContext(
     AppSettings Settings,
     ProviderProfile Profile,
     IReadOnlyList<ToolSpec> Tools,
     string ScreenDescription,
     bool VaultAvailable,
-    DateTime Now);
+    DateTime Now,
+    string? P6Overlay = null);
 
 public static class PromptBuilder
 {
@@ -72,6 +74,11 @@ public static class PromptBuilder
 
         var result = template;
         foreach (var (k, v) in values) result = result.Replace(k, v, StringComparison.OrdinalIgnoreCase);
+
+        // Optional P6 specialist overlay (feature-flagged). Does not replace the computer-use prompt.
+        if (!string.IsNullOrWhiteSpace(ctx.P6Overlay))
+            result = result.TrimEnd() + "\n" + ctx.P6Overlay.Trim() + "\n";
+
         return result.Trim() + "\n";
     }
 

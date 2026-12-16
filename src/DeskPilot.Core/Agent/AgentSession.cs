@@ -3,6 +3,7 @@ using DeskPilot.Core.Abstractions;
 using DeskPilot.Core.Backends.Acp;
 using DeskPilot.Core.Backends.Cli;
 using DeskPilot.Core.Backends.Http;
+using DeskPilot.Core.P6;
 using DeskPilot.Core.Prompts;
 using DeskPilot.Core.Runtime;
 using DeskPilot.Core.Safety;
@@ -37,6 +38,7 @@ public sealed class AgentSession : IAgentSession
     private readonly ComputerToolHost? _computer;
     private readonly VaultToolHost? _vault;
     private readonly ObservedToolHost _tools;
+    private readonly P6AgentRuntime _p6;
     private readonly string? _toolInitError;
 
     // Held for the whole of a turn and for every backend replacement, so a backend is never
@@ -76,6 +78,7 @@ public sealed class AgentSession : IAgentSession
         _bridgeExePath = string.IsNullOrWhiteSpace(bridgeExePath) ? Environment.ProcessPath ?? "" : bridgeExePath;
         _backendFactory = backendFactory ?? CreateDefaultBackend;
         _hooks = hooks ?? new AgentSessionHooks();
+        _p6 = new P6AgentRuntime(() => _store.Current, confirmation);
 
         IToolHost inner;
         if (_hooks.Tools != null)
@@ -123,6 +126,8 @@ public sealed class AgentSession : IAgentSession
             inner = new CompositeToolHost(computerTools, vaultTools);
         }
 
+        // P6 wrappers are no-ops until p6Agent.enabled is true (checked per call).
+        inner = _p6.WrapTools(inner);
         _tools = new ObservedToolHost(inner, _control, () => _store.Current.Safety?.MaxStepsPerTurn ?? 80, Raise);
         _control.StopRequested += OnStopRequested;
 
@@ -205,13 +210,37 @@ public sealed class AgentSession : IAgentSession
             // Cancelling the caller's token is a stop like any other: tools are refused and the model is interrupted.
             if (ct.CanBeCanceled) callerStop = ct.Register(StopFromCallerToken);
 
+            // P6 mode: open memory DB, begin experience session, retrieve compact memories for the model.
+            string modelMessage = message;
+            try
+            {
+                if (_p6.IsEnabled)
+                {
+                    modelMessage = await _p6.PrepareTurnAsync(message, linked.Token).ConfigureAwait(false);
+                    if (_store.Current.P6Agent?.RetrieveMemoryBeforeTask == true &&
+                        !string.Equals(modelMessage, message, StringComparison.Ordinal))
+                    {
+                        Raise(new StatusEvent("P6 memory: retrieved prior experiences for this task."));
+                    }
+                }
+            }
+            catch (OperationCanceledException) when (linked.IsCancellationRequested)
+            {
+                // Fall through to cancelled turn below.
+            }
+            catch (Exception ex)
+            {
+                Log.Warn($"P6 turn preparation failed: {ex.Message}");
+                modelMessage = message;
+            }
+
             try
             {
                 await _backendGate.WaitAsync(linked.Token).ConfigureAwait(false);
                 gateHeld = true;
 
                 var (backend, failure) = await EnsureBackendAsync(settings, profile, sw, linked.Token).ConfigureAwait(false);
-                result = failure ?? await RunBackendTurnAsync(backend!, message, profile, sw, linked.Token).ConfigureAwait(false);
+                result = failure ?? await RunBackendTurnAsync(backend!, modelMessage, profile, sw, linked.Token).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (linked.IsCancellationRequested)
             {
@@ -233,6 +262,15 @@ public sealed class AgentSession : IAgentSession
             // Still holding the gate, so a NewConversation waiting on this turn announces itself after this event.
             Raise(new TurnCompletedEvent(result));
             LogTurn(message, profile, result, sw.Elapsed);
+            try
+            {
+                await _p6.OnTurnCompletedAsync(result, userStop: result.Outcome == TurnOutcome.Cancelled, linked?.Token ?? CancellationToken.None)
+                    .ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                Log.Warn($"P6 turn completion hook failed: {ex.Message}");
+            }
         }
         finally
         {
@@ -345,6 +383,14 @@ public sealed class AgentSession : IAgentSession
         }
 
         _control.StopRequested -= OnStopRequested;
+        try
+        {
+            await _p6.DisposeAsync().ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"Disposing P6 runtime failed: {ex.Message}");
+        }
     }
 
     // ---- turn internals ----
@@ -404,7 +450,8 @@ public sealed class AgentSession : IAgentSession
         {
             McpEndpointInfo? endpoint = backend.UsesMcp ? EnsureMcpEndpoint() : null;
             var prompt = PromptBuilder.Build(new PromptContext(
-                settings, profile, _tools.GetTools(), DescribeScreen(settings), vaultAvailable, DateTime.Now));
+                settings, profile, _tools.GetTools(), DescribeScreen(settings), vaultAvailable, DateTime.Now,
+                P6Overlay: _p6.BuildPromptOverlay(settings)));
             var context = new AgentBackendContext
             {
                 Settings = settings,

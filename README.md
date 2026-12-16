@@ -202,6 +202,17 @@ and the AppImage when [appimagetool](https://github.com/AppImage/appimagetool) i
 named by `APPIMAGETOOL`). Tests that need a real desktop run inside Xvfb and headless sway; see
 `ci/run-linux-tests.sh`.
 
+## P6 specialist mode (optional)
+
+This fork can run as a Primavera P6 / Excel scheduling specialist when pointed at a
+[p6-agent-vault](https://github.com/danieloforji1/p6-agent-vault) and enabled via
+`p6Agent.enabled` in settings. The mode adds local SQLite memory, experience recording,
+pre-task retrieval, outcome classification, vault system-prompt loading, and scoped
+approval gates for high-impact mutations. It is **off by default**.
+
+See [docs/p6-agent/README.md](docs/p6-agent/README.md) for Windows setup, staging tests,
+and what is implemented vs still protocol-only.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
