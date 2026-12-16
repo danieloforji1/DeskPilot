@@ -8,6 +8,7 @@ namespace DeskPilot.Core.P6.Learning;
 
 /// <summary>
 /// Compiles candidate skills from successful executions or teach captures.
+/// Deterministic (no LLM): drops failed tool noise, undoes, duplicate clicks, and merges typing.
 /// Never auto-verifies. Never sets <c>allows_bulk</c>. Prefers stable observe ops over raw clicks.
 /// </summary>
 public sealed class SkillCompiler
@@ -91,9 +92,8 @@ public sealed class SkillCompiler
             return new CompileResult(false, null, warnings, new[] { "no tool calls or teach steps to compile" });
         }
 
-        // Remove consecutive duplicate observe/screenshot noise.
-        var compact = CompactNoise(rawSteps, warnings);
-        // Prefer observe_a11y over a following ui_click when both present in a pair (keep both but mark click staging).
+        // Deterministic cleanup — not AI. Undo pairs, duplicate clicks, merge typing, drop screenshot noise.
+        var compact = RefineSteps(rawSteps, warnings);
         for (var i = 0; i < compact.Count; i++)
         {
             if (compact[i].Op == "ui_click")
@@ -168,6 +168,7 @@ public sealed class SkillCompiler
             KnownLimitations =
             {
                 "Candidate only — not production_eligible",
+                "Compiled deterministically (no LLM refine) — review for leftover demo mistakes",
                 "Do not generalize single-target edits to unrestricted bulk",
                 request.ProvenanceExperienceId != null ? "provenance:" + request.ProvenanceExperienceId : "provenance:teach_or_tools",
             },
@@ -185,23 +186,134 @@ public sealed class SkillCompiler
         return new CompileResult(true, skill, warnings, Array.Empty<string>());
     }
 
-    private static List<(string Op, string Description, Dictionary<string, string?> Args, bool Staging)> CompactNoise(
+    /// <summary>
+    /// Heuristic teach/experience cleanup (no model). Order matters.
+    /// </summary>
+    private static List<(string Op, string Description, Dictionary<string, string?> Args, bool Staging)> RefineSteps(
         List<(string Op, string Description, Dictionary<string, string?> Args, bool Staging)> steps,
         List<string> warnings)
     {
+        var work = steps.ToList();
+
+        // 1) Undo pairs: keyboard ctrl+z / ctrl+y removes itself and the previous mutating step.
+        for (var i = 0; i < work.Count; i++)
+        {
+            if (work[i].Op != "keyboard") continue;
+            var keys = (work[i].Args.TryGetValue("keys", out var k) ? k : null)?.Trim().ToLowerInvariant() ?? "";
+            if (keys is not ("ctrl+z" or "ctrl+shift+z" or "ctrl+y")) continue;
+            var removeAt = i;
+            var removePrev = -1;
+            for (var j = i - 1; j >= 0; j--)
+            {
+                if (work[j].Op is "ui_click" or "ui_type" or "keyboard" or "drag" or "launch" or "set_clipboard" or "apply")
+                {
+                    removePrev = j;
+                    break;
+                }
+            }
+            warnings.Add(removePrev >= 0
+                ? $"Dropped undo ({keys}) and preceding '{work[removePrev].Op}' (demo correction)."
+                : $"Dropped orphan undo ({keys}).");
+            work.RemoveAt(removeAt);
+            if (removePrev >= 0)
+            {
+                work.RemoveAt(removePrev);
+                i = Math.Max(-1, removePrev - 1);
+            }
+            else i--;
+        }
+
+        // 2) Backspace after type: trim previous ui_type instead of keeping a backspace key step.
+        for (var i = 0; i < work.Count; i++)
+        {
+            if (work[i].Op != "keyboard") continue;
+            var keys = (work[i].Args.TryGetValue("keys", out var k) ? k : null)?.Trim().ToLowerInvariant() ?? "";
+            if (keys != "backspace") continue;
+            var prev = i > 0 ? work[i - 1] : default;
+            if (prev.Op == "ui_type" && prev.Args.TryGetValue("text", out var text) && !string.IsNullOrEmpty(text))
+            {
+                var trimmed = text!.Length <= 1 ? "" : text[..^1];
+                if (trimmed.Length == 0)
+                {
+                    warnings.Add("Dropped ui_type emptied by backspace.");
+                    work.RemoveAt(i);
+                    work.RemoveAt(i - 1);
+                    i = Math.Max(-1, i - 2);
+                }
+                else
+                {
+                    prev.Args["text"] = trimmed;
+                    prev.Description = $"type '{Truncate(trimmed, 40)}'";
+                    work[i - 1] = prev;
+                    warnings.Add("Applied backspace to preceding ui_type (dropped backspace step).");
+                    work.RemoveAt(i);
+                    i--;
+                }
+            }
+        }
+
+        // 3) Merge consecutive ui_type into one string.
+        for (var i = 1; i < work.Count; i++)
+        {
+            if (work[i].Op != "ui_type" || work[i - 1].Op != "ui_type") continue;
+            var a = work[i - 1].Args.TryGetValue("text", out var t0) ? t0 ?? "" : "";
+            var b = work[i].Args.TryGetValue("text", out var t1) ? t1 ?? "" : "";
+            var merged = a + b;
+            work[i - 1].Args["text"] = merged;
+            work[i - 1] = work[i - 1] with { Description = $"type '{Truncate(merged, 40)}'" };
+            warnings.Add("Merged consecutive ui_type steps.");
+            work.RemoveAt(i);
+            i--;
+        }
+
+        // 4) Drop consecutive duplicate clicks (same element or same x,y).
+        for (var i = 1; i < work.Count; i++)
+        {
+            if (work[i].Op != "ui_click" || work[i - 1].Op != "ui_click") continue;
+            if (SameClick(work[i - 1].Args, work[i].Args))
+            {
+                warnings.Add("Dropped duplicate consecutive ui_click.");
+                work.RemoveAt(i);
+                i--;
+            }
+        }
+
+        // 5) Drop consecutive duplicate screenshots / wait-zero noise.
         var result = new List<(string Op, string Description, Dictionary<string, string?> Args, bool Staging)>();
         string? lastOp = null;
-        foreach (var step in steps)
+        foreach (var step in work)
         {
-            if (step.Op is "screenshot_full" or "screenshot_crop" && lastOp == step.Op)
+            if ((step.Op is "screenshot_full" or "screenshot_crop" or "move_mouse") && lastOp == step.Op)
             {
                 warnings.Add($"Dropped duplicate consecutive {step.Op}.");
                 continue;
             }
+            if (step.Op == "wait")
+            {
+                var sec = step.Args.TryGetValue("seconds", out var s) ? s : null;
+                if (sec is "0" or "0.0" or null)
+                {
+                    warnings.Add("Dropped empty wait.");
+                    continue;
+                }
+            }
             result.Add(step);
             lastOp = step.Op;
         }
+
         return result;
+    }
+
+    private static bool SameClick(Dictionary<string, string?> a, Dictionary<string, string?> b)
+    {
+        if (a.TryGetValue("element", out var ea) && b.TryGetValue("element", out var eb)
+            && !string.IsNullOrWhiteSpace(ea) && string.Equals(ea, eb, StringComparison.OrdinalIgnoreCase))
+            return true;
+        var ax = a.TryGetValue("x", out var x0) ? x0 : null;
+        var ay = a.TryGetValue("y", out var y0) ? y0 : null;
+        var bx = b.TryGetValue("x", out var x1) ? x1 : null;
+        var by = b.TryGetValue("y", out var y1) ? y1 : null;
+        return ax != null && ay != null && ax == bx && ay == by;
     }
 
     private static Dictionary<string, string?> ParseNotesAsArgs(string? notes)

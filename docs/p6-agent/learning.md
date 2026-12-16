@@ -4,7 +4,7 @@
 
 | Piece | Behavior |
 |-------|----------|
-| `SkillCompiler` | Candidate skills from experience tool calls or teach steps; drops failures; never `allows_bulk`; never auto-verifies |
+| `SkillCompiler` | **Deterministic** (no LLM): candidate from experience/teach; drops failures, undo pairs, duplicate clicks, merges consecutive typing; never `allows_bulk`; never auto-verifies — human review still required |
 | `CorrectionRecorder` / `memory_record_correction` | Sanitized corrections → SQLite (`user_preference`) |
 | `TeachSession` + teach_* + `TeachModeWindow` + `WindowsTeachUserCapture` | Red light = recording: user mouse/keyboard on authorized apps (Win32 hooks + UIA) and/or agent tool calls; skip password fields; finish → candidate. Flag: `teachUserCaptureEnabled` (default on) |
 | `VideoLearningScaffold` | Local path ingest + SHA-256; probe FFmpeg/Whisper; skip missing deps; emit candidate stub for review |

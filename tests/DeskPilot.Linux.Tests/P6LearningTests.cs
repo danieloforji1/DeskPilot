@@ -75,6 +75,32 @@ public class P6LearningTests
     }
 
     [Fact]
+    public void Compiler_cleans_teach_undo_duplicates_and_merges_typing()
+    {
+        var teach = new TeachSession();
+        teach.Start("Clean demo", "other", new[] { "notepad" });
+        Assert.True(teach.TryRecordUserAction("ui_click", "bad click", new Dictionary<string, string?> { ["x"] = "1", ["y"] = "1", ["element"] = "Wrong" }, "notepad", untested: true, elementName: "Wrong"));
+        Assert.True(teach.TryRecordUserAction("keyboard", "press ctrl+z", new Dictionary<string, string?> { ["keys"] = "ctrl+z" }, "notepad"));
+        Assert.True(teach.TryRecordUserAction("ui_click", "good click", new Dictionary<string, string?> { ["x"] = "5", ["y"] = "5", ["element"] = "OK" }, "notepad", untested: true, elementName: "OK"));
+        Assert.True(teach.TryRecordUserAction("ui_click", "dup", new Dictionary<string, string?> { ["x"] = "5", ["y"] = "5", ["element"] = "OK" }, "notepad", untested: true, elementName: "OK"));
+        Assert.True(teach.TryRecordUserAction("ui_type", "type a", new Dictionary<string, string?> { ["text"] = "hel" }, "notepad"));
+        Assert.True(teach.TryRecordUserAction("ui_type", "type b", new Dictionary<string, string?> { ["text"] = "lo" }, "notepad"));
+
+        var compiled = teach.FinishAndCompile(new SkillCompiler());
+        Assert.True(compiled.Ok, string.Join("; ", compiled.Errors));
+        var clicks = compiled.Skill!.Workflow.Where(s => s.Op == "ui_click").ToList();
+        Assert.Single(clicks);
+        // element may be parameterized to {{element_N}}
+        Assert.Contains("element", clicks[0].Args.Keys);
+        Assert.Single(compiled.Skill.Workflow.Where(s => s.Op == "ui_type"));
+        Assert.DoesNotContain(compiled.Skill.Workflow, s =>
+            s.Op == "keyboard" && string.Equals(s.Args.GetValueOrDefault("keys"), "ctrl+z", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(compiled.Warnings, w => w.Contains("undo", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(compiled.Warnings, w => w.Contains("Merged", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(compiled.Warnings, w => w.Contains("duplicate", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
     public void Teach_user_action_records_authorized_clicks_and_skips_password()
     {
         var teach = new TeachSession();

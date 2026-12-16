@@ -221,6 +221,23 @@ public sealed class TeachSession
         return true;
     }
 
+    /// <summary>
+    /// Soft-undo for teach demos (e.g. Ctrl+Z): marks the last live user/agent step removed
+    /// instead of recording the undo as its own step.
+    /// </summary>
+    public bool TryUndoLastStep()
+    {
+        lock (_gate)
+        {
+            if (State != TeachState.Recording) return false;
+            var last = _steps.LastOrDefault(s => !s.Removed);
+            if (last == null) return false;
+            last.Removed = true;
+        }
+        RaiseChanged();
+        return true;
+    }
+
     public bool ReorderStep(int index, int newIndex)
     {
         lock (_gate)

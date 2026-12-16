@@ -244,16 +244,20 @@ public sealed class WindowsTeachUserCapture : ITeachUserCapture
         {
             FlushTyping(force: true);
             var combo = FormatCombo(ctrl, alt, shift, vk);
-            if (combo != null)
+            if (combo == null) return;
+            // Ctrl+Z / Ctrl+Y: undo last captured step instead of baking the mistake + undo into the skill.
+            if (combo is "ctrl+z" or "ctrl+shift+z" or "ctrl+y")
             {
-                session.TryRecordUserAction(
-                    "keyboard",
-                    $"press {combo}",
-                    new Dictionary<string, string?>(StringComparer.Ordinal) { ["keys"] = combo },
-                    process,
-                    untested: false,
-                    passwordContext: false);
+                session.TryUndoLastStep();
+                return;
             }
+            session.TryRecordUserAction(
+                "keyboard",
+                $"press {combo}",
+                new Dictionary<string, string?>(StringComparer.Ordinal) { ["keys"] = combo },
+                process,
+                untested: false,
+                passwordContext: false);
             return;
         }
 

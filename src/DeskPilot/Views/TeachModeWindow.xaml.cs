@@ -147,8 +147,12 @@ public partial class TeachModeWindow : Window
                 return;
             }
 
+            var cleanup = result.Warnings.Count > 0
+                ? "\n\nCleanup (deterministic, no AI):\n- " + string.Join("\n- ", result.Warnings.Take(8))
+                : "";
             var register = MessageBox.Show(this,
-                $"Candidate skill `{result.Skill.SkillId}` compiled ({result.Skill.Workflow.Count} steps).\n\nRegister into the skill registry? (Still candidate — not verified.)",
+                $"Candidate skill `{result.Skill.SkillId}` compiled ({result.Skill.Workflow.Count} workflow steps).{cleanup}\n\n" +
+                "This is automation + heuristics — not LLM learning. Review before trusting.\n\nRegister into the skill registry? (Still candidate — not verified.)",
                 "Teach Mode", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 
             if (register)
