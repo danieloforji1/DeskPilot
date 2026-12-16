@@ -67,9 +67,13 @@ knowledge substrate and a local SQLite memory database for experiential learning
 | Outcome classification | **Implemented** (`verified_success` never without independent evidence; uncertain ≠ success) |
 | Vault path + `AGENT_SYSTEM_PROMPT.md` overlay | **Implemented** |
 | High-impact mutation gate (scoped approval) | **Implemented** at tool boundary |
-| Skill op → DeskPilot tool map + Skill Runner stub | **Implemented** (validate/plan only) |
-| Full deterministic Skill Runner for all playbooks | Protocol / next phase |
-| Learning dashboard UI | Out of scope |
+| Skill Registry (persistent `*.skill.json`) | **Implemented** |
+| Deterministic Skill Runner via guarded `IToolHost` | **Implemented** — no LLM between ops |
+| `skill_list` / `skill_plan` / `skill_run` / `skill_route` tools | **Implemented** (when `p6Agent.enabled`) |
+| Basic task routing (alias / keywords) | **Implemented** |
+| Generic desktop primitive skills | **Implemented** (list/focus/wait/observe) |
+| Full P6 playbook library (verified) | **Not claimed** — staging only |
+| Teach / Video / Performance UI | **Proposed** (feature flags reserved, off) |
 | Verified production P6 UI selectors | **Not claimed** — staging/`untested_desktop` only |
 
 ## Staging tests

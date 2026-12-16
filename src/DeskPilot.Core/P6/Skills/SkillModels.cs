@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace DeskPilot.Core.P6.Skills;
 
-/// <summary>Declarative skill aligned with p6-agent-vault schemas/skill.schema.json.</summary>
+/// <summary>Declarative skill aligned with p6-agent-vault schemas/skill.schema.json (+ V3 runner fields).</summary>
 public sealed class SkillDefinition
 {
     [JsonPropertyName("schema_version")]
@@ -16,6 +16,10 @@ public sealed class SkillDefinition
 
     [JsonPropertyName("purpose")]
     public string Purpose { get; set; } = "";
+
+    /// <summary>Natural-language aliases for deterministic task routing (exact match, case-insensitive).</summary>
+    [JsonPropertyName("aliases")]
+    public List<string> Aliases { get; set; } = new();
 
     [JsonPropertyName("application")]
     public string Application { get; set; } = "P6_Professional";
@@ -58,6 +62,9 @@ public sealed class SkillDefinition
 
     [JsonPropertyName("allows_bulk")]
     public bool AllowsBulk { get; set; }
+
+    [JsonPropertyName("stats")]
+    public SkillStats? Stats { get; set; }
 }
 
 public sealed class SkillInput
@@ -86,12 +93,32 @@ public sealed class SkillStep
     [JsonPropertyName("description")]
     public string Description { get; set; } = "";
 
+    /// <summary>
+    /// Tool arguments for this op. String values may contain {{input_name}} templates.
+    /// Unknown keys are passed through to the mapped DeskPilot tool when applicable.
+    /// </summary>
+    [JsonPropertyName("args")]
+    public Dictionary<string, string?> Args { get; set; } = new(StringComparer.Ordinal);
+
     [JsonPropertyName("expected_state")]
     public string? ExpectedState { get; set; }
 
     [JsonPropertyName("untested_desktop")]
     public bool UntestedDesktop { get; set; }
 
+    /// <summary>abort (default) | continue | skip</summary>
     [JsonPropertyName("on_failure")]
     public string? OnFailure { get; set; }
+}
+
+public sealed class SkillStats
+{
+    [JsonPropertyName("uses")]
+    public int Uses { get; set; }
+
+    [JsonPropertyName("verified_successes")]
+    public int VerifiedSuccesses { get; set; }
+
+    [JsonPropertyName("fails")]
+    public int Fails { get; set; }
 }

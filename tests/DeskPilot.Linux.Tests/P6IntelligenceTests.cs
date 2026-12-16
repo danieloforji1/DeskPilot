@@ -62,13 +62,14 @@ public class P6IntelligenceTests
     }
 
     [Fact]
-    public void Skill_runner_stub_validates_and_refuses_execution()
+    public void Skill_plan_validates_report_skill()
     {
         var skill = new SkillDefinition
         {
             SkillId = "skill.demo.report",
             Name = "Report",
             Purpose = "Summarize",
+            Aliases = { "summarize now" },
             Application = "both",
             Status = "candidate",
             RiskLevel = "read",
@@ -80,8 +81,8 @@ public class P6IntelligenceTests
             Workflow = { new SkillStep { Step = 1, Op = "report", Description = "Summarize" } },
         };
         Assert.Empty(SkillValidator.Validate(skill));
-        var result = new SkillRunner().TryRun(skill, new Dictionary<string, string?>());
-        Assert.False(result.Accepted);
+        var result = new SkillRunner().Plan(skill, new Dictionary<string, string?>());
+        Assert.True(result.Accepted);
         Assert.NotNull(result.Plan);
     }
 }

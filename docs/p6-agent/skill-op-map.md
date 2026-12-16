@@ -4,22 +4,22 @@ Source of truth in code: `DeskPilot.Core.P6.Skills.SkillOpMap`.
 
 | Skill `op` | DeskPilot tool | Notes |
 |------------|----------------|-------|
+| `list_windows` | `list_windows` | Generic primitive |
+| `focus_window` | `focus_window` | Generic primitive |
+| `wait` | `wait` | Bounded settle |
+| `wait_until` | *(local poll)* | Poll observe tool until contains |
 | `observe_a11y` | `ui_elements` | Accessibility tree |
 | `observe_ui` | `ui_elements` | Filtered element props |
 | `screenshot_crop` | `zoom` | Region capture |
 | `screenshot_full` | `screenshot` | Full controlled monitor |
 | `keyboard` | `press_keys` | Prefer over coordinates |
-| `ui_click` | `click` | **Staging** — mark `untested_desktop` |
 | `ui_type` | `type_text` | Focused control |
-| `excel_read` | `ui_elements` | **Staging** — no Excel API yet |
-| `excel_write` | `type_text` | **Staging** — gated mutation |
+| `scroll` / `move_mouse` / `get_clipboard` | same-named tools | Generic |
 | `vault_read` | `vault_read` | Vault FS |
-| `validate` | *(local)* | Outcome checks |
-| `checkpoint` | `screenshot` | Intermediate observe |
-| `propose` | *(local)* | Needs scoped approval |
-| `apply` | `click` | **Staging** — never auto-approve |
-| `report` | *(local)* | User summary |
+| `validate` / `propose` / `report` | *(local)* | No desktop tool |
+| `checkpoint` | `screenshot` + assert | Observe then expected_state |
+| `ui_click` / `drag` / `launch` / `apply` / `excel_*` / `set_clipboard` | mapped tools | **Staging** |
 
-Unknown ops are rejected by `SkillValidator`. Production/verified skills may not
-include `untested_desktop` steps. The Skill Runner stub validates and plans only;
-it does not drive the desktop in this slice.
+Unknown ops are rejected. Staging ops require `untested_desktop` and
+`p6Agent.allowStagingSkillOps=true` to execute. The Skill Runner drives the
+desktop through the guarded `IToolHost` with **no LLM between ops**.

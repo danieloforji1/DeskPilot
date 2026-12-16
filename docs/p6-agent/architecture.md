@@ -13,14 +13,21 @@ AgentSession.SendAsync
     │
     ├─ Backend turn (system prompt ± vault AGENT_SYSTEM_PROMPT overlay)
     │     └─ ObservedToolHost
-    │           └─ RecordingToolHost
-    │                 └─ P6MutationGateToolHost  ← scoped approval
-    │                       └─ Computer + Vault tools
-    │                             └─ SafetyGuard (existing)
+    │           └─ Composite
+    │                 ├─ RecordingToolHost → P6MutationGate → Computer/Vault (+ SafetyGuard)
+    │                 └─ SkillToolHost (skill_list/plan/route/run)
+    │                       └─ skill_run → SkillRunner loops ops through gated desktop host
+    │                             (NO LLM between ops; step accounting via AgentRunControl)
     │
     └─ P6AgentRuntime.OnTurnCompletedAsync
           └─ OutcomeClassifier → SqliteMemoryStore (FTS)
 ```
+
+## Skill Registry
+
+`%LocalAppData%/DeskPilot/skills/*.skill.json` (override with `p6Agent.skillRegistryPath`).
+Seeded with generic verified desktop primitives on first enable.
+
 
 ## Schema versioning
 

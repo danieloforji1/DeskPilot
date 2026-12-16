@@ -69,6 +69,11 @@ internal static class SessionConfig
         Add(p6.MaxMemoryHits);
         Add(p6.MemoryDbPath?.Trim());
         Add(p6.DefaultApplication);
+        Add(p6.SkillRunnerEnabled);
+        Add(p6.SkillRegistryPath?.Trim());
+        Add(p6.AllowStagingSkillOps);
+        Add(p6.SkillRunnerRequireVerified);
+        Add(p6.SuggestRoutedSkills);
 
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString())));
     }

@@ -187,13 +187,14 @@ public class P6MemoryAndRecorderTests
     }
 
     [Fact]
-    public void Skill_validator_and_runner_stub()
+    public void Skill_validator_and_plan_blocks_staging_by_default()
     {
         var skill = new SkillDefinition
         {
             SkillId = "skill.p6.open_filter_dialog",
             Name = "Open filter dialog",
             Purpose = "Open the P6 filters dialog",
+            Aliases = { "open filter dialog" },
             Application = "P6_Professional",
             Status = "candidate",
             RiskLevel = "low",
@@ -212,14 +213,15 @@ public class P6MemoryAndRecorderTests
 
         Assert.Empty(SkillValidator.Validate(skill));
         var runner = new SkillRunner();
-        var plan = runner.Plan(skill, new Dictionary<string, string?> { ["project_id"] = "PRJ1" });
+        var blocked = runner.Plan(skill, new Dictionary<string, string?> { ["project_id"] = "PRJ1" });
+        Assert.False(blocked.Accepted);
+        Assert.Contains(blocked.Errors, e => e.Contains("staging", StringComparison.OrdinalIgnoreCase));
+
+        var plan = runner.Plan(skill, new Dictionary<string, string?> { ["project_id"] = "PRJ1" },
+            new SkillRunner.RunOptions(AllowStagingOps: true));
         Assert.True(plan.Accepted);
         Assert.Contains(plan.Plan!.Steps, s => s.DeskPilotTool == "ui_elements");
         Assert.Contains(plan.Warnings, w => w.Contains("staging", StringComparison.OrdinalIgnoreCase));
-
-        var run = runner.TryRun(skill, new Dictionary<string, string?> { ["project_id"] = "PRJ1" });
-        Assert.False(run.Accepted);
-        Assert.Contains(run.Errors, e => e == "skill_runner_stub");
     }
 
     [Fact]

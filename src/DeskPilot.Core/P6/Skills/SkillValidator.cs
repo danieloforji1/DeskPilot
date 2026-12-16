@@ -14,7 +14,12 @@ public static class SkillValidator
 
     private static readonly HashSet<string> Applications = new(StringComparer.Ordinal)
     {
-        "P6_Professional", "Excel", "both",
+        "P6_Professional", "Excel", "both", "other",
+    };
+
+    private static readonly HashSet<string> OnFailure = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "abort", "continue", "skip",
     };
 
     public static IReadOnlyList<string> Validate(SkillDefinition skill)
@@ -35,18 +40,23 @@ public static class SkillValidator
         if (skill.Postconditions == null) errors.Add("postconditions required");
         if (skill.Verification == null) errors.Add("verification required");
         if (skill.Inputs == null) errors.Add("inputs required");
+        if (skill.Aliases == null) errors.Add("aliases required");
 
         if (skill.Workflow != null)
         {
+            var steps = new HashSet<int>();
             foreach (var step in skill.Workflow)
             {
                 if (step.Step < 1) errors.Add($"step {step.Step}: step number must be >= 1");
+                if (!steps.Add(step.Step)) errors.Add($"duplicate step number {step.Step}");
                 if (string.IsNullOrWhiteSpace(step.Description)) errors.Add($"step {step.Step}: description required");
                 if (!SkillOpMap.IsKnownOp(step.Op))
-                    errors.Add($"step {step.Step}: unknown op '{step.Op}'");
+                    errors.Add($"step {step.Step}: unknown op '{step.Op}' (not allowlisted)");
                 var map = SkillOpMap.Get(step.Op);
                 if (map?.StagingOnly == true && !step.UntestedDesktop)
                     errors.Add($"step {step.Step}: op '{step.Op}' is staging-only; set untested_desktop=true");
+                if (!string.IsNullOrWhiteSpace(step.OnFailure) && !OnFailure.Contains(step.OnFailure))
+                    errors.Add($"step {step.Step}: on_failure must be abort|continue|skip");
             }
         }
 
@@ -69,5 +79,18 @@ public static class SkillValidator
         var errors = Validate(skill);
         if (errors.Count > 0)
             throw new ArgumentException("Invalid skill: " + string.Join("; ", errors));
+    }
+
+    public static IReadOnlyList<string> ValidateInputs(SkillDefinition skill, IReadOnlyDictionary<string, string?>? inputs)
+    {
+        var errors = new List<string>();
+        inputs ??= new Dictionary<string, string?>();
+        foreach (var input in skill.Inputs)
+        {
+            inputs.TryGetValue(input.Name, out var value);
+            if (input.Required && string.IsNullOrWhiteSpace(value))
+                errors.Add($"missing required input '{input.Name}'");
+        }
+        return errors;
     }
 }

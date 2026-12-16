@@ -78,12 +78,12 @@ public sealed class AgentSession : IAgentSession
         _bridgeExePath = string.IsNullOrWhiteSpace(bridgeExePath) ? Environment.ProcessPath ?? "" : bridgeExePath;
         _backendFactory = backendFactory ?? CreateDefaultBackend;
         _hooks = hooks ?? new AgentSessionHooks();
-        _p6 = new P6AgentRuntime(() => _store.Current, confirmation);
+        _p6 = new P6AgentRuntime(() => _store.Current, confirmation, _control);
 
-        IToolHost inner;
+        IToolHost desktopTools;
         if (_hooks.Tools != null)
         {
-            inner = new GuardedToolHost(_hooks.Tools, "Injected");
+            desktopTools = new GuardedToolHost(_hooks.Tools, "Injected");
         }
         else
         {
@@ -123,11 +123,12 @@ public sealed class AgentSession : IAgentSession
                 vaultTools = new UnavailableToolHost("the vault tools could not start");
             }
 
-            inner = new CompositeToolHost(computerTools, vaultTools);
+            desktopTools = new CompositeToolHost(computerTools, vaultTools);
         }
 
-        // P6 wrappers are no-ops until p6Agent.enabled is true (checked per call).
-        inner = _p6.WrapTools(inner);
+        // Mutation gate + recording + skill_* tools. skill_run executes through the guarded desktop host
+        // with no LLM between ops. Skill tools are empty until p6Agent.enabled.
+        var inner = _p6.WrapTools(desktopTools);
         _tools = new ObservedToolHost(inner, _control, () => _store.Current.Safety?.MaxStepsPerTurn ?? 80, Raise);
         _control.StopRequested += OnStopRequested;
 
