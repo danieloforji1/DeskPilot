@@ -58,6 +58,7 @@ public sealed class SettingsViewModel : SettingsBindableBase, IDisposable
     public const string SectionModels = "models";
     public const string SectionInstructions = "instructions";
     public const string SectionVault = "vault";
+    public const string SectionP6 = "p6";
     public const string SectionSafety = "safety";
     public const string SectionScreen = "screen";
     public const string SectionInterface = "interface";
@@ -79,6 +80,7 @@ public sealed class SettingsViewModel : SettingsBindableBase, IDisposable
         new SettingsSectionItem(SectionModels, "Models & providers", "Profiles, API keys, model choice"),
         new SettingsSectionItem(SectionInstructions, "Your instructions", "Standing instructions for every request"),
         new SettingsSectionItem(SectionVault, "Vault", "Optional notes folder"),
+        new SettingsSectionItem(SectionP6, "P6 agent", "Primavera P6 / Excel specialist (on by default)"),
         new SettingsSectionItem(SectionSafety, "Safety", "Administrator mode, confirmations, limits"),
         new SettingsSectionItem(SectionScreen, "Screen", "Monitors, screenshots, coordinates"),
         new SettingsSectionItem(SectionInterface, "Interface", "Overlay, stop hotkey, startup"),
@@ -713,7 +715,7 @@ public sealed class SettingsViewModel : SettingsBindableBase, IDisposable
     public string ScreenshotsToKeepText { get => _screenshotsToKeepText; set => Set(ref _screenshotsToKeepText, value ?? ""); }
     public string TypingDelayText { get => _typingDelayText; set => Set(ref _typingDelayText, value ?? ""); }
 
-    // ---- P6 agent (Advanced) ----
+    // ---- P6 agent (first-class section; on by default) ----
 
     public bool P6AgentEnabled
     {
@@ -724,7 +726,22 @@ public sealed class SettingsViewModel : SettingsBindableBase, IDisposable
     public string P6VaultPath
     {
         get => Settings.P6Agent.VaultPath;
-        set => Through(Settings.P6Agent.VaultPath, value ?? "", v => Settings.P6Agent.VaultPath = v);
+        set
+        {
+            if (Through(Settings.P6Agent.VaultPath, value ?? "", v => Settings.P6Agent.VaultPath = v))
+                Raise(nameof(P6VaultStatus));
+        }
+    }
+
+    /// <summary>Resolved vault location or a short hint when missing.</summary>
+    public string P6VaultStatus
+    {
+        get
+        {
+            if (DeskPilot.Core.P6.P6VaultLocator.TryResolve(Settings, out var root, out var reason))
+                return "Using vault: " + root;
+            return reason;
+        }
     }
 
     public bool P6SkillRunnerEnabled
@@ -912,7 +929,7 @@ public sealed class SettingsViewModel : SettingsBindableBase, IDisposable
     }
 
     public string PromptStatus => string.IsNullOrWhiteSpace(CustomSystemPrompt)
-        ? "Empty: DeskPilot uses its built-in prompt."
+        ? "Empty: Bloqz Pilot uses its built-in prompt."
         : $"Custom prompt, {CustomSystemPrompt.Length.ToString("N0", CultureInfo.InvariantCulture)} characters. Clear it to go back to the built-in prompt.";
 
     public IReadOnlyList<SettingsPlaceholderItem> Placeholders { get; }

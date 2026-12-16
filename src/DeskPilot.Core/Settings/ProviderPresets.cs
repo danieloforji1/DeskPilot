@@ -81,7 +81,7 @@ public static class ProviderPresets
         new ProviderPreset(DeepSeekId, "DeepSeek", ProviderKind.OpenAiCompatible,
             "https://api.deepseek.com/v1", "deepseek-chat", "DEEPSEEK_API_KEY", true, ReasoningStyle.None,
             new[] { "deepseek-chat", "deepseek-reasoner" },
-            "Text-only models: DeskPilot uses UI Automation text instead of screenshots."),
+            "Text-only models: Bloqz Pilot uses UI Automation text instead of screenshots."),
 
         new ProviderPreset(MistralId, "Mistral", ProviderKind.OpenAiCompatible,
             "https://api.mistral.ai/v1", "mistral-medium-latest", "MISTRAL_API_KEY", true, ReasoningStyle.None,

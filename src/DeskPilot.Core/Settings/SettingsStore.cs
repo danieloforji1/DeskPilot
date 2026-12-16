@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using DeskPilot.Core.P6;
 
 namespace DeskPilot.Core.Settings;
 
@@ -73,6 +74,7 @@ public sealed class SettingsStore
         var claude = ProviderPresets.CreateProfile(ProviderPresets.ClaudeSubscriptionId);
         s.Profiles.Add(claude);
         s.ActiveProfileId = claude.Id;
+        Normalize(s);
         return s;
     }
 
@@ -103,6 +105,7 @@ public sealed class SettingsStore
         s.Screen ??= new();
         s.Ui ??= new();
         s.Prompt ??= new();
+        s.P6Agent ??= new();
         s.Vault.IncludeExtensions ??= new();
         s.Vault.ExcludeFolders ??= new();
         s.Safety.BlockedProcesses ??= new();
@@ -125,5 +128,7 @@ public sealed class SettingsStore
         s.Screen.JpegQuality = Math.Clamp(s.Screen.JpegQuality, 20, 100);
         s.Screen.ScreenshotsToKeep = Math.Clamp(s.Screen.ScreenshotsToKeep, 1, 50);
         s.Safety.MaxStepsPerTurn = Math.Clamp(s.Safety.MaxStepsPerTurn, 1, 1000);
+        if (string.IsNullOrWhiteSpace(s.P6Agent.ExecutionMode)) s.P6Agent.ExecutionMode = "auto";
+        P6VaultLocator.TryApplyDiscoveredDefaults(s);
     }
 }

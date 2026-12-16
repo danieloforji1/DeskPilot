@@ -123,7 +123,7 @@ public sealed partial class ComputerToolHost
         }
 
         if (window.ProcessId == OwnProcessId)
-            return ToolResult.Error("That is DeskPilot's own window, which DeskPilot does not inspect. Bring the app you need to the front (focus_window) or pass window_title.");
+            return ToolResult.Error("That is Bloqz Pilot's own window, which Bloqz Pilot does not inspect. Bring the app you need to the front (focus_window) or pass window_title.");
         if (window.IsMinimized)
             return ToolResult.Error($"{Describe(window)} is minimized; call focus_window first.");
 

@@ -17,7 +17,7 @@ public sealed class AppSettings
     public ScreenSettings Screen { get; set; } = new();
     public UiSettings Ui { get; set; } = new();
     public PromptSettings Prompt { get; set; } = new();
-    /// <summary>Optional Primavera P6 / Excel specialist mode (off by default).</summary>
+    /// <summary>Primavera P6 / Excel specialist mode (on by default in Bloqz Pilot; staging-safe).</summary>
     public P6AgentSettings P6Agent { get; set; } = new();
 
     [JsonIgnore]

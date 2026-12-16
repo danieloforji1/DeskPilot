@@ -4,7 +4,7 @@
         xmlns:svc="using:DeskPilot.Linux.Services"
         x:Class="DeskPilot.Linux.Views.ConfirmWindow"
         x:DataType="vm:ConfirmViewModel"
-        Title="DeskPilot: allow this action?"
+        Title="Bloqz Pilot: allow this action?"
         Icon="avares://deskpilot/Assets/DeskPilot.png"
         Width="500" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterScreen" Topmost="True" ShowInTaskbar="True"
@@ -46,7 +46,7 @@
                           Foreground="{DynamicResource WarningBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
             <StackPanel Grid.Column="1" Margin="14,0,0,0">
-                <TextBlock Text="DeskPilot wants to do this" FontSize="16" FontWeight="SemiBold" />
+                <TextBlock Text="Bloqz Pilot wants to do this" FontSize="16" FontWeight="SemiBold" />
                 <TextBlock Classes="caption" Margin="0,3,0,0"
                            Text="Allow it only if it is part of what you asked for. The agent waits until you decide." />
             </StackPanel>

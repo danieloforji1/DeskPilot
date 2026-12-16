@@ -738,7 +738,7 @@ public class ToolsTests
         rig.Guard.Decide = _ => SafetyVerdict.Denied("not today.");
         var result = await rig.Run("click", "{\"x\":10,\"y\":10}");
         Assert.True(result.IsError);
-        Assert.Equal("Blocked by DeskPilot safety: not today.", result.Text);
+        Assert.Equal("Blocked by Bloqz Pilot safety: not today.", result.Text);
         Assert.Empty(rig.InputCalls);
         Assert.Empty(rig.Observer.Events);
         Assert.Empty(rig.Confirmation.Asked);
@@ -790,7 +790,7 @@ public class ToolsTests
         rig.Guard.Decide = _ => SafetyVerdict.Confirm("This high-risk action needs the user's confirmation.");
         var result = await rig.Run("press_keys", "{\"keys\":\"enter\"}");
         Assert.True(result.IsError);
-        Assert.StartsWith("Blocked by DeskPilot safety:", result.Text);
+        Assert.StartsWith("Blocked by Bloqz Pilot safety:", result.Text);
         Assert.Contains("no confirmation prompt", result.Text);
         Assert.Empty(rig.InputCalls);
     }
@@ -939,7 +939,7 @@ public class ToolsTests
 
         var result = await rig.Run("click", "{\"x\":100,\"y\":100}");
         Assert.True(result.IsError);
-        Assert.StartsWith("Blocked by DeskPilot safety:", result.Text);
+        Assert.StartsWith("Blocked by Bloqz Pilot safety:", result.Text);
         Assert.Contains("Administrator mode", result.Text);
         Assert.Empty(rig.InputCalls);
 
@@ -1050,7 +1050,7 @@ public class ToolsTests
         rig.Guard.Decide = a => a.Target == new ScreenPoint(600, 400) ? SafetyVerdict.Denied("drop target is off limits.") : SafetyVerdict.Allowed;
         var result = await rig.Run("drag", "{\"from_x\":100,\"from_y\":100,\"to_x\":300,\"to_y\":200,\"button\":\"right\"}");
         Assert.True(result.IsError);
-        Assert.Equal("Blocked by DeskPilot safety: drop target is off limits.", result.Text);
+        Assert.Equal("Blocked by Bloqz Pilot safety: drop target is off limits.", result.Text);
         Assert.Empty(rig.InputCalls);
 
         var missing = await rig.Run("drag", "{\"from_x\":1,\"from_y\":1,\"to_x\":5}");
@@ -1390,7 +1390,7 @@ public class ToolsTests
         Assert.True((await rig.Run("ui_elements")).IsError);
 
         rig.Windows.Foreground = ToolsTestFakes.Window("DeskPilot", "DeskPilot", pid: Environment.ProcessId);
-        Assert.Contains("DeskPilot's own window", (await rig.Run("ui_elements")).Text);
+        Assert.Contains("Bloqz Pilot's own window", (await rig.Run("ui_elements")).Text);
     }
 
     [Fact]

@@ -68,9 +68,9 @@ public sealed class SettingsWelcomeViewModel : SettingsBindableBase
 
     public string SessionDetail => Session.Kind switch
     {
-        LinuxSessionKind.X11 => "DeskPilot takes screenshots and sends mouse and keyboard input through X11. The stop hotkey works everywhere.",
-        LinuxSessionKind.Wayland => "Wayland keeps apps apart, so DeskPilot uses the screenshot and input tools of your desktop. Your desktop may ask you once to allow screen sharing or remote control.",
-        _ => "DeskPilot could not find an X11 or Wayland session (neither DISPLAY nor WAYLAND_DISPLAY is set). Start it from your desktop session.",
+        LinuxSessionKind.X11 => "Bloqz Pilot takes screenshots and sends mouse and keyboard input through X11. The stop hotkey works everywhere.",
+        LinuxSessionKind.Wayland => "Wayland keeps apps apart, so Bloqz Pilot uses the screenshot and input tools of your desktop. Your desktop may ask you once to allow screen sharing or remote control.",
+        _ => "Bloqz Pilot could not find an X11 or Wayland session (neither DISPLAY nor WAYLAND_DISPLAY is set). Start it from your desktop session.",
     };
 
     /// <summary>Missing helper tools with the commands that install them (from the desktop layer).</summary>
@@ -124,7 +124,7 @@ public sealed class SettingsWelcomeViewModel : SettingsBindableBase
         : "Administrator mode is off: the agent cannot run sudo, pkexec or other programs that ask for root, and cannot operate windows of programs running as root. You can change this in Settings, Safety.";
 
     public string RootWarning => RunningAsRoot
-        ? "DeskPilot is running as root. This is not supported: close it and start it as your normal user. Administrator mode does not need root."
+        ? "Bloqz Pilot is running as root. This is not supported: close it and start it as your normal user. Administrator mode does not need root."
         : "";
 
     public SettingsWelcomeVaultOption SkipOption { get; }
@@ -180,7 +180,7 @@ public sealed class SettingsWelcomeViewModel : SettingsBindableBase
         {
             WelcomeClaudeState.LoggedIn => (
                 $"Claude Code{version} is installed and logged in",
-                "DeskPilot will use your Claude subscription" + (string.IsNullOrWhiteSpace(claude.Detail) ? "." : $" ({claude.Detail.Trim()}).") +
+                "Bloqz Pilot will use your Claude subscription" + (string.IsNullOrWhiteSpace(claude.Detail) ? "." : $" ({claude.Detail.Trim()}).") +
                 " No API key is needed; usage counts against your Claude plan.",
                 ""),
             WelcomeClaudeState.NotLoggedIn => (
@@ -189,7 +189,7 @@ public sealed class SettingsWelcomeViewModel : SettingsBindableBase
                 "claude auth login"),
             WelcomeClaudeState.LoginUnknown => (
                 $"Claude Code{version} is installed",
-                "DeskPilot could not check the login. If the first request fails, run the command below in a terminal.",
+                "Bloqz Pilot could not check the login. If the first request fails, run the command below in a terminal.",
                 "claude auth login"),
             _ => (
                 "Claude Code was not found",

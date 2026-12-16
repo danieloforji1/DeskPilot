@@ -22,7 +22,7 @@ public sealed class SafetyGuard : ISafetyGuard
         new HashSet<string>(StringComparer.Ordinal) { "type_text", "press_keys" };
 
     private const string AskUserOrAdminMode =
-        "Ask the user to do this step themselves, or to enable Administrator mode in DeskPilot settings.";
+        "Ask the user to do this step themselves, or to enable Administrator mode in Bloqz Pilot settings.";
 
     private static readonly HashSet<string> ExecutableExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -61,11 +61,11 @@ public sealed class SafetyGuard : ISafetyGuard
         bool observeOnly = ObserveOnlyTools.Contains(tool);
         bool keyboard = KeyboardTools.Contains(tool);
 
-        // 1. A UAC prompt sits on the secure desktop: nothing DeskPilot sends can answer it, and input
+        // 1. A UAC prompt sits on the secure desktop: nothing Bloqz Pilot sends can answer it, and input
         //    aimed at the normal desktop would land somewhere unexpected once it closes.
         if (!observeOnly && IsUacPromptActive())
             return SafetyVerdict.Denied(
-                "A Windows UAC (administrator permission) prompt is open. Only the user can answer it: DeskPilot cannot see or click it. " +
+                "A Windows UAC (administrator permission) prompt is open. Only the user can answer it: Bloqz Pilot cannot see or click it. " +
                 "Tell the user to approve or cancel it, then use the wait tool or end your turn.");
 
         WindowInfo? pointerWindow = action.Target is { } point ? WindowAt(point) : null;
@@ -76,13 +76,13 @@ public sealed class SafetyGuard : ISafetyGuard
         //    the chat box would let the model talk to itself).
         if (pointerWindow != null && pointerWindow.ProcessId == OwnProcessId)
             return SafetyVerdict.Denied(
-                "That point is on DeskPilot's own window, which is hidden from screenshots. DeskPilot never operates its own windows. " +
-                "Bring the app you want to the front first (focus_window), or ask the user to move DeskPilot's window out of the way.");
+                "That point is on Bloqz Pilot's own window, which is hidden from screenshots. Bloqz Pilot never operates its own windows. " +
+                "Bring the app you want to the front first (focus_window), or ask the user to move Bloqz Pilot's window out of the way.");
         if (focusWindows.Any(w => w.ProcessId == OwnProcessId))
-            return SafetyVerdict.Denied("That is DeskPilot's own window; DeskPilot never operates itself. Pick another window.");
+            return SafetyVerdict.Denied("That is Bloqz Pilot's own window; Bloqz Pilot never operates itself. Pick another window.");
         if (foreground != null && foreground.ProcessId == OwnProcessId)
             return SafetyVerdict.Denied(
-                "DeskPilot's own window has the keyboard focus, so the input would go into DeskPilot itself. " +
+                "Bloqz Pilot's own window has the keyboard focus, so the input would go into Bloqz Pilot itself. " +
                 "Bring the target app to the front first (focus_window, or click into it), then try again.");
 
         // 3. Programs the user blocked.
@@ -93,7 +93,7 @@ public sealed class SafetyGuard : ISafetyGuard
             if (IsBlocked(w, blocked)) return BlockedVerdict(w);
         if (foreground != null && IsBlocked(foreground, blocked))
             return SafetyVerdict.Denied(
-                $"The active window {Describe(foreground)} belongs to a program the user blocked in DeskPilot settings, so DeskPilot will not type into it. " +
+                $"The active window {Describe(foreground)} belongs to a program the user blocked in Bloqz Pilot settings, so Bloqz Pilot will not type into it. " +
                 "Do not interact with it; switch to another window or ask the user to do this step themselves.");
 
         // 4. Administrator rules.
@@ -125,7 +125,7 @@ public sealed class SafetyGuard : ISafetyGuard
             return UacWindowVerdict(pointerWindow);
         if (pointerWindow != null && pointerWindow.IsElevated)
             return SafetyVerdict.Denied(
-                $"The window at that point, {Describe(pointerWindow)}, runs as administrator and Administrator mode is off, so DeskPilot will not interact with it. " +
+                $"The window at that point, {Describe(pointerWindow)}, runs as administrator and Administrator mode is off, so Bloqz Pilot will not interact with it. " +
                 AskUserOrAdminMode);
 
         foreach (var w in focusWindows)
@@ -133,14 +133,14 @@ public sealed class SafetyGuard : ISafetyGuard
             if (w.IsUacPrompt) return UacWindowVerdict(w);
             if (w.IsElevated)
                 return SafetyVerdict.Denied(
-                    $"{Describe(w)} runs as administrator and Administrator mode is off, so DeskPilot will not work with it. " + AskUserOrAdminMode);
+                    $"{Describe(w)} runs as administrator and Administrator mode is off, so Bloqz Pilot will not work with it. " + AskUserOrAdminMode);
         }
 
         if (foreground != null && foreground.IsUacPrompt)
             return UacWindowVerdict(foreground);
         if (foreground != null && foreground.IsElevated)
             return SafetyVerdict.Denied(
-                $"The active window {Describe(foreground)} runs as administrator and Administrator mode is off, so DeskPilot will not type into it. " +
+                $"The active window {Describe(foreground)} runs as administrator and Administrator mode is off, so Bloqz Pilot will not type into it. " +
                 AskUserOrAdminMode);
 
         if (action.Keys is { } keys && keys.Has("ctrl") && keys.Has("shift") && keys.Key == "enter")
@@ -164,7 +164,7 @@ public sealed class SafetyGuard : ISafetyGuard
                 return SafetyVerdict.Denied(
                     $"The {kind} matches the elevation pattern '{pattern}' " +
                     "(it would run something as administrator), and Administrator mode is off. Do it without elevation, or " +
-                    "ask the user to do this step themselves or to enable Administrator mode in DeskPilot settings.");
+                    "ask the user to do this step themselves or to enable Administrator mode in Bloqz Pilot settings.");
         }
 
         if (tool == "launch" || action.LaunchTarget != null)
@@ -173,7 +173,7 @@ public sealed class SafetyGuard : ISafetyGuard
             if (hit != null)
                 return SafetyVerdict.Denied(
                     $"'{hit}' always asks for administrator rights, and Administrator mode is off. " +
-                    "Ask the user to open it themselves, or to enable Administrator mode in DeskPilot settings.");
+                    "Ask the user to open it themselves, or to enable Administrator mode in Bloqz Pilot settings.");
         }
 
         return null;
@@ -184,7 +184,7 @@ public sealed class SafetyGuard : ISafetyGuard
         "Tell the user to answer it, then use the wait tool or end your turn.");
 
     private static SafetyVerdict BlockedVerdict(WindowInfo w) => SafetyVerdict.Denied(
-        $"{Describe(w)} belongs to a program the user blocked in DeskPilot settings ({w.ProcessName}). " +
+        $"{Describe(w)} belongs to a program the user blocked in Bloqz Pilot settings ({w.ProcessName}). " +
         "Do not interact with it; ask the user to do this step themselves.");
 
     private static IEnumerable<(string Kind, string Value)> TextsToScan(ProposedAction action)

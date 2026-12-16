@@ -1,8 +1,8 @@
-# Skill operation → DeskPilot tool map
+# Skill operation → Bloqz Pilot tool map
 
 Source of truth in code: `DeskPilot.Core.P6.Skills.SkillOpMap`.
 
-| Skill `op` | DeskPilot tool | Notes |
+| Skill `op` | Bloqz Pilot / DeskPilot tool | Notes |
 |------------|----------------|-------|
 | `list_windows` | `list_windows` | Generic primitive |
 | `focus_window` | `focus_window` | Generic primitive |

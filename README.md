@@ -1,8 +1,12 @@
-# DeskPilot
+# Bloqz Pilot
 
-DeskPilot lets an AI model use your Windows or Linux PC for you. Tell it what you want done; it looks at the
+**Bloqz Pilot** is an AI computer-use desktop app for Windows and Linux. Tell it what you want done; it looks at the
 screen, then clicks, types, scrolls and opens apps the way you would, while you watch (and can stop it
 at any moment).
+
+This repository is a fork of [Nitro70/DeskPilot](https://github.com/Nitro70/DeskPilot) (upstream **DeskPilot**),
+extended by Bloqz for Primavera P6 Professional / Excel specialist workflows via
+[p6-agent-vault](https://github.com/danieloforji1/p6-agent-vault). General-purpose computer use is preserved.
 
 By default it runs on **your own Claude subscription through the Claude Code CLI**: no API key, no
 extra account, no third-party service. You can switch to almost any other model: the Anthropic API,
@@ -10,9 +14,9 @@ OpenAI, OpenRouter, Google Gemini, Groq, xAI, DeepSeek, Mistral, Together, Azure
 in Ollama or LM Studio, any OpenAI-compatible server, or agents that speak the Agent Client Protocol
 such as Gemini CLI.
 
-It is a native Windows app (WPF, .NET 10) shipped as one self-contained `DeskPilot.exe`. The Linux
-version (Avalonia, .NET 10, X11 and Wayland) ships as an AppImage and as a tar.gz with an install
-script; see [Linux](#linux).
+It is a native Windows app (WPF, .NET 10) shipped as one self-contained `DeskPilot.exe` (internal
+assembly name unchanged). The Linux version (Avalonia, .NET 10, X11 and Wayland) ships as an AppImage
+and as a tar.gz with an install script; the binary remains `deskpilot`. See [Linux](#linux).
 
 ## Features
 
@@ -29,15 +33,18 @@ script; see [Linux](#linux).
   understands (Claude Code effort and thinking tokens, Anthropic adaptive or budgeted thinking, OpenAI
   `reasoning_effort`, OpenRouter `reasoning`, Ollama `think`).
 - **Local models**: Ollama and LM Studio are detected automatically. Vision models are marked; for
-  text-only models DeskPilot describes the screen through UI Automation instead of screenshots. An
+  text-only models Bloqz Pilot describes the screen through UI Automation instead of screenshots. An
   optional coordinate grid and 0-1000 coordinates help smaller vision models click accurately.
-- **Optional notes vault**: point DeskPilot at a folder of notes (an Obsidian vault works well). The
+- **Optional notes vault**: point Bloqz Pilot at a folder of notes (an Obsidian vault works well). The
   model does not read it up front; it searches it only when a request needs something written there,
   and reads just the relevant lines.
 - **Safety first**: no administrator actions unless you turn Administrator mode on, a global stop
   hotkey (Ctrl+Alt+X by default), a failsafe corner (slam the mouse into the top-left corner), optional
   confirmation before risky or all actions, a dry-run mode, blocked apps, and a per-request action
-  limit. DeskPilot's own windows are hidden from its screenshots so the model never clicks them.
+  limit. Bloqz Pilot's own windows are hidden from its screenshots so the model never clicks them.
+- **P6 specialist mode (on by default)**: Primavera P6 / Excel intelligence with a local skill
+  runner, memory, Teach Mode, and Bloqz vault integration. Staging skill ops stay off; SafetyGuard
+  and scoped mutation approval stay on. See [docs/p6-agent/README.md](docs/p6-agent/README.md).
 - **Advanced mode**: edit the full computer-use system prompt (with placeholders), extra CLI arguments
   and environment, raw request JSON.
 - **Auto-detection**: finds the Claude Code CLI and its login state, Gemini CLI, Ollama, LM Studio,
@@ -46,9 +53,10 @@ script; see [Linux](#linux).
 ## Getting started
 
 1. Install [Claude Code](https://claude.com/claude-code) and log in once (`claude auth login`), or
-   plan to use another provider.
-2. Download `DeskPilot.exe` from the Releases page and run it. No installer is needed.
-3. The first-run window shows what was detected and lets you pick an optional notes vault.
+   plan to use another provider / API key.
+2. Download `DeskPilot.exe` from the Releases page (product name: **Bloqz Pilot**) and run it. No installer is needed.
+3. P6 agent mode is on by default. Clone [p6-agent-vault](https://github.com/danieloforji1/p6-agent-vault)
+   (or set `BLOQZ_P6_VAULT`) if it is not auto-discovered; open P6/Excel when a task needs them.
 4. Type a request, for example "open Notepad and write a shopping list for tacos", and press Enter.
 
 Stop the agent at any time with the Stop button, the stop hotkey, the tray icon, or by moving the
@@ -84,22 +92,22 @@ Download one of these from the Releases page:
   ```
 
   It installs for your user only, without sudo: the program as `~/.local/bin/deskpilot`, a menu entry
-  in `~/.local/share/applications` and the icon in `~/.local/share/icons`. Then it checks your desktop
+  (**Bloqz Pilot**) in `~/.local/share/applications` and the icon in `~/.local/share/icons`. Then it checks your desktop
   session and prints the helper packages that are still missing, with the command to install them.
   `./install.sh --check` prints only that report; `./uninstall.sh` removes exactly what `install.sh`
   installed and leaves your settings alone.
 
 ### Desktop sessions
 
-| Session | Support | How DeskPilot sees the screen and acts |
+| Session | Support | How Bloqz Pilot sees the screen and acts |
 |---|---|---|
 | X11, any desktop | Recommended, fully supported | Directly through X11 (Xlib and XTest), no prompts, global stop hotkey |
 | Wayland: sway, Hyprland and other wlroots compositors | Supported | `grim` for screenshots, `wtype` for the keyboard, the compositor's virtual pointer for the mouse, `swaymsg` / `hyprctl` for windows |
-| Wayland: GNOME, KDE Plasma, COSMIC | Supported, with prompts | `xdg-desktop-portal`: the desktop asks your permission for screenshots, and once to allow remote control of the mouse and keyboard. `ydotool` or `dotool` also work for input. Listing and focusing windows needs an extra: the "Window Calls" GNOME Shell extension, or `kdotool` on KDE Plasma; without it DeskPilot works from screenshots |
+| Wayland: GNOME, KDE Plasma, COSMIC | Supported, with prompts | `xdg-desktop-portal`: the desktop asks your permission for screenshots, and once to allow remote control of the mouse and keyboard. `ydotool` or `dotool` also work for input. Listing and focusing windows needs an extra: the "Window Calls" GNOME Shell extension, or `kdotool` on KDE Plasma; without it Bloqz Pilot works from screenshots |
 
 Wayland deliberately makes it hard for one program to watch and control others, so that route needs
 helpers and approvals, and it has no global hotkeys. If your desktop still offers an X11 session at the
-login screen, that is the smoothest choice. On Wayland desktops DeskPilot's own window runs through
+login screen, that is the smoothest choice. On Wayland desktops Bloqz Pilot's own window runs through
 Xwayland, which GNOME, KDE Plasma and sway provide by default.
 
 ### Helper packages
@@ -124,16 +132,16 @@ sudo pacman -S --needed xdg-desktop-portal-gnome wl-clipboard       # GNOME on W
 ```
 
 `ydotool` is the input fallback for Wayland desktops without the remote-desktop portal; it needs its
-daemon `ydotoold` running. The X11 libraries DeskPilot uses (libXtst, libXrandr) come with practically
+daemon `ydotoold` running. The X11 libraries Bloqz Pilot uses (libXtst, libXrandr) come with practically
 every X11 desktop.
 
 ### Claude Code on Linux
 
 Install Claude Code as usual ([claude.com/claude-code](https://claude.com/claude-code), native installer
-or npm) and run `claude` once to log in. DeskPilot finds it on your PATH and in the usual user folders
+or npm) and run `claude` once to log in. Bloqz Pilot finds it on your PATH and in the usual user folders
 (`~/.local/bin`, `~/.claude/local`, npm, bun, nvm), or you set its path in Settings. It then works
 exactly as on Windows: the CLI starts `deskpilot --mcp-bridge` as its MCP server, and that process talks
-to the running DeskPilot window over a private Unix socket.
+to the running Bloqz Pilot window over a private Unix socket.
 
 ### Stopping the agent on Linux
 
@@ -142,22 +150,23 @@ to the running DeskPilot window over a private Unix socket.
   enables by default);
 - the **stop hotkey** (Ctrl+Alt+X by default) on X11 only, since Wayland does not let apps grab global keys;
 - the **failsafe corner**: move the mouse into the top-left corner of the main screen (on Wayland only
-  where DeskPilot can read the pointer position).
+  where Bloqz Pilot can read the pointer position).
 
 Linux has no way to keep a window out of screenshots, so the overlay hides itself for the instant a
 screenshot is taken, and the main window minimizes while the agent works (when that setting is on).
 
 ### Files on Linux
 
-Settings live in `~/.config/DeskPilot/settings.json` (`$XDG_CONFIG_HOME` is respected), next to
-`.secret-key`, the key your API keys are encrypted with (readable only by you). Logs go to
-`~/.local/share/DeskPilot/logs`. A `portable.txt` file next to the program (in the extracted tar.gz
-folder, not inside an AppImage) keeps everything in a `DeskPilotData` folder beside it, as on Windows.
+Settings live in `~/.config/DeskPilot/settings.json` (`$XDG_CONFIG_HOME` is respected) — folder name
+kept as **DeskPilot** for compatibility — next to `.secret-key`, the key your API keys are encrypted
+with (readable only by you). Logs go to `~/.local/share/DeskPilot/logs`. A `portable.txt` file next to
+the program (in the extracted tar.gz folder, not inside an AppImage) keeps everything in a
+`DeskPilotData` folder beside it, as on Windows.
 
 ## Privacy
 
 Screenshots and your requests are sent to the model provider you choose (Anthropic for the default
-Claude setup, or your local machine for Ollama / LM Studio). DeskPilot itself sends nothing anywhere
+Claude setup, or your local machine for Ollama / LM Studio). Bloqz Pilot itself sends nothing anywhere
 else, stores no screenshots on disk, and never logs API keys. Settings live in
 `%APPDATA%\DeskPilot\settings.json`; logs in `%LOCALAPPDATA%\DeskPilot\logs`. Put an empty file named
 `portable.txt` next to the exe to keep everything in a `DeskPilotData` folder beside it instead. On
@@ -165,11 +174,11 @@ Linux the same files live in `~/.config/DeskPilot` and `~/.local/share/DeskPilot
 
 ## How it works
 
-With Claude Code (and other CLI agents) DeskPilot starts the CLI in a locked-down mode: no built-in
-tools, none of your Claude Code settings or CLAUDE.md files, only DeskPilot's own tools, which it
-provides as an MCP server. The CLI runs the conversation; every tool call comes back into DeskPilot,
+With Claude Code (and other CLI agents) Bloqz Pilot starts the CLI in a locked-down mode: no built-in
+tools, none of your Claude Code settings or CLAUDE.md files, only Bloqz Pilot's own tools, which it
+provides as an MCP server. The CLI runs the conversation; every tool call comes back into Bloqz Pilot,
 where the safety checks run before anything touches your desktop. With API and local providers,
-DeskPilot runs the agent loop itself. See [docs/DESIGN.md](docs/DESIGN.md) for the details.
+Bloqz Pilot runs the agent loop itself. See [docs/DESIGN.md](docs/DESIGN.md) for the details.
 
 ## Building from source
 
@@ -181,7 +190,7 @@ dotnet test tests/DeskPilot.Tests
 dotnet publish src/DeskPilot/DeskPilot.csproj -c Release -r win-x64
 ```
 
-The last command writes the single-file `DeskPilot.exe` to `bin/publish/`.
+The last command writes the single-file `DeskPilot.exe` to `bin/publish/` (product display name: Bloqz Pilot).
 
 ### On Linux
 
@@ -204,14 +213,17 @@ named by `APPIMAGETOOL`). Tests that need a real desktop run inside Xvfb and hea
 
 ## P6 specialist mode (optional)
 
-This fork can run as a Primavera P6 / Excel scheduling specialist when pointed at a
+Bloqz Pilot can run as a Primavera P6 / Excel scheduling specialist when pointed at a
 [p6-agent-vault](https://github.com/danieloforji1/p6-agent-vault) and enabled via
 `p6Agent.enabled` in settings. The mode adds local SQLite memory, experience recording,
-pre-task retrieval, outcome classification, vault system-prompt loading, and scoped
-approval gates for high-impact mutations. It is **off by default**.
+deterministic skill running, Teach Mode, and scoped approval gates. It is **off by default**.
 
-See [docs/p6-agent/README.md](docs/p6-agent/README.md) for Windows setup, staging tests,
-and what is implemented vs still protocol-only.
+See [docs/p6-agent/WINDOWS.md](docs/p6-agent/WINDOWS.md) and [docs/p6-agent/README.md](docs/p6-agent/README.md).
+
+## Credits
+
+- Upstream: [Nitro70/DeskPilot](https://github.com/Nitro70/DeskPilot) — general computer-use agent.
+- Vault: [danieloforji1/p6-agent-vault](https://github.com/danieloforji1/p6-agent-vault) — Bloqz P6 intelligence substrate.
 
 ## License
 

@@ -133,7 +133,7 @@ public sealed class SettingsWelcomeViewModel : SettingsBindableBase
         {
             WelcomeClaudeState.LoggedIn => (
                 $"Claude Code{version} is installed and logged in",
-                "DeskPilot will use your Claude subscription" + (string.IsNullOrWhiteSpace(claude.Detail) ? "." : $" ({claude.Detail.Trim()}).") +
+                "Bloqz Pilot will use your Claude subscription" + (string.IsNullOrWhiteSpace(claude.Detail) ? "." : $" ({claude.Detail.Trim()}).") +
                 " No API key is needed; usage counts against your Claude plan.",
                 ""),
             WelcomeClaudeState.NotLoggedIn => (
@@ -142,7 +142,7 @@ public sealed class SettingsWelcomeViewModel : SettingsBindableBase
                 "claude auth login"),
             WelcomeClaudeState.LoginUnknown => (
                 $"Claude Code{version} is installed",
-                "DeskPilot could not check the login. If the first request fails, run the command below in a terminal.",
+                "Bloqz Pilot could not check the login. If the first request fails, run the command below in a terminal.",
                 "claude auth login"),
             _ => (
                 "Claude Code was not found",

@@ -1,4 +1,4 @@
-# DeskPilot source audit (for P6 integration)
+# Bloqz Pilot (DeskPilot fork) source audit (for P6 integration)
 
 Verified against `danieloforji1/DeskPilot` source on branch work for P6 Phase 2.
 Date: 2026-12-16.

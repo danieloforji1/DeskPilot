@@ -221,7 +221,7 @@ public class P6MemoryAndRecorderTests
             new SkillRunner.RunOptions(AllowStagingOps: true));
         Assert.True(plan.Accepted);
         Assert.Contains(plan.Plan!.Steps, s => s.DeskPilotTool == "ui_elements");
-        Assert.Contains(plan.Warnings, w => w.Contains("staging", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(plan.Plan!.Warnings, w => w.Contains("staging", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]

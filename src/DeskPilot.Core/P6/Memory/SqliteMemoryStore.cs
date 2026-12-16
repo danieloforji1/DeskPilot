@@ -380,7 +380,7 @@ public sealed class SqliteMemoryStore : IMemoryStore
 
         SchemaVersion = version;
         if (version > CurrentSchemaVersion)
-            throw new InvalidOperationException($"P6 memory DB schema version {version} is newer than this DeskPilot build ({CurrentSchemaVersion}).");
+            throw new InvalidOperationException($"P6 memory DB schema version {version} is newer than this Bloqz Pilot build ({CurrentSchemaVersion}).");
     }
 
     private static string EscapeFts(string text)

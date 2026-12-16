@@ -1,21 +1,25 @@
-# DeskPilot × P6 agent mode
+# Bloqz Pilot × P6 agent mode
 
-Feature-flagged Primavera P6 Professional / Excel specialist mode that uses a
+Primavera P6 Professional / Excel specialist mode that uses a
 [p6-agent-vault](https://github.com/danieloforji1/p6-agent-vault) clone as the
 knowledge substrate and a local SQLite memory database for experiential learning.
 
-**Default:** off. Upstream DeskPilot behavior is unchanged until you enable it.
+**Default:** **on** in Bloqz Pilot, with staging-safe mutation gates
+(`allowStagingSkillOps: false`, scoped approval required). SafetyGuard, confirmation,
+and emergency stop stay active. Turn the master switch off in Settings → **P6 agent**
+if you want plain computer-use only.
 
 ## Quick start (Windows)
 
-Full steps: **[WINDOWS.md](./WINDOWS.md)** (build, publish, settings, UI).
+Full steps: **[WINDOWS.md](./WINDOWS.md)** (build, publish, first run).
 
 ```bat
 dotnet build DeskPilot.sln -c Release
 ```
 
-Enable `p6Agent.enabled` (Settings → Advanced, or `settings.json`). Point `vaultPath` at a
-p6-agent-vault clone. Prefer dry-run + staging schedules for first runs.
+On first launch, P6 is already enabled. Clone the vault (or set `BLOQZ_P6_VAULT`) if
+auto-discovery does not find it. Prefer Dry run + staging schedules for first live
+mutations. Open P6 / Excel when the task needs them.
 
 ## Status matrix
 
@@ -28,24 +32,28 @@ See **[status-matrix.md](./status-matrix.md)** for implemented / untested / prop
 | Skill Registry + deterministic Skill Runner | **Implemented** |
 | Auto/Discovery/Skill/Turbo modes + UI | **Implemented** |
 | Skill Compiler + correction hooks | **Implemented** |
-| Teach Mode (tools + WPF) | **Implemented** (flagged; not soak-tested on P6) |
-| P6 Intelligence hub (Skills/Memory/Performance/Video) | **Implemented** (flagged panels) |
+| Teach Mode (tools + WPF) | **Implemented** (on by default; not soak-tested on P6) |
+| P6 Intelligence hub (Skills/Memory/Performance/Video) | **Implemented** |
 | Video local ingest + optional-deps pipeline | **Implemented** (no remote download; no auto-verify) |
-| P6/Excel candidate staging skill library | **Implemented** (candidate only) |
+| P6/Excel candidate staging skill library | **Implemented** (candidate only; staging ops off by default) |
 | Verified production P6 UI / measured turbo demos | **Not claimed** |
 
 ## Feature flags (`p6Agent`)
 
 | Flag | Default | Purpose |
 |------|---------|---------|
-| `enabled` | false | Master switch |
+| `enabled` | **true** | Master switch |
 | `executionMode` | `auto` | `auto` \| `discovery` \| `skill` \| `turbo` |
 | `autoExecuteRoutedSkills` | true | Turbo may run verified skills without an LLM turn |
 | `skillRunnerEnabled` | true | `skill_*` tools |
-| `teachModeEnabled` | false | Teach UI/tools |
-| `videoLearningEnabled` | false | Video ingest/pipeline |
-| `performanceUiEnabled` | false | Measured performance panel |
-| `allowStagingSkillOps` | false | Allow `untested_desktop` ops in `skill_run` |
+| `useVaultSystemPrompt` | true | Overlay vault `AGENT_SYSTEM_PROMPT.md` |
+| `teachModeEnabled` | **true** | Teach UI/tools |
+| `videoLearningEnabled` | **true** | Video ingest/pipeline |
+| `performanceUiEnabled` | **true** | Measured performance panel |
+| `requireScopedApprovalForMutations` | **true** | High-impact edits need approval |
+| `allowStagingSkillOps` | **false** | Allow `untested_desktop` ops in `skill_run` |
+
+Vault path: Settings → P6 agent, or env `BLOQZ_P6_VAULT` / `P6_AGENT_VAULT` / `DESKPILOT_P6_VAULT`.
 
 ## Tests
 
@@ -56,7 +64,7 @@ dotnet test tests\DeskPilot.Tests --filter FullyQualifiedName~P6
 
 ## Docs
 
-- [WINDOWS.md](./WINDOWS.md) — build / install / enable
+- [WINDOWS.md](./WINDOWS.md) — build / install / first run
 - [status-matrix.md](./status-matrix.md) — honest capability matrix
 - [architecture.md](./architecture.md) — runtime hooks
 - [skill-runner.md](./skill-runner.md) — deterministic execution

@@ -136,14 +136,14 @@ public static class BuiltInSkills
         {
             SkillId = "skill.desktop.list_windows",
             Name = "List windows",
-            Purpose = "List open top-level windows via the DeskPilot list_windows tool.",
+            Purpose = "List open top-level windows via the Bloqz Pilot list_windows tool.",
             Aliases = { "list windows", "show windows", "what windows are open" },
             Application = "other",
             Status = "verified",
             RiskLevel = "read",
             Version = "1.0.0",
             Inputs = { },
-            Preconditions = { "DeskPilot computer tools available" },
+            Preconditions = { "Bloqz Pilot computer tools available" },
             Postconditions = { "Window list returned" },
             Verification = { "tool result is non-empty text" },
             Workflow =

@@ -1338,7 +1338,7 @@ public class WaylandPortalBusTests
         service.StartCode = 1;
         var refused = new WaylandInputSimulator(GnomeContext(bus), InputRoutes.Portal, InputRoutes.Portal);
         var ex = Assert.Throws<InvalidOperationException>(() => refused.MoveMouse(1, 1));
-        Assert.Contains("Approve DeskPilot", ex.Message);
+        Assert.Contains("Approve Bloqz Pilot", ex.Message);
     }
 
     [LinuxFact]

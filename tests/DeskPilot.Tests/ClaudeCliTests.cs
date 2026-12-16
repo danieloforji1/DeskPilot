@@ -422,7 +422,7 @@ public sealed class ClaudeCliTests : IDisposable
         var line = ClaudeStreamParser.Parse(InitFailed, "deskpilot");
         var status = Assert.IsType<StatusEvent>(Assert.Single(line.Events));
         Assert.Equal(StatusLevel.Error, status.Level);
-        Assert.Equal("DeskPilot's tools did not connect to Claude Code: failed", status.Message);
+        Assert.Equal("Bloqz Pilot's tools did not connect to Claude Code: failed", status.Message);
     }
 
     [Fact]
@@ -999,7 +999,7 @@ public sealed class ClaudeCliTests : IDisposable
         Assert.Equal(TurnOutcome.Completed, result.Outcome);
         var status = Assert.Single(h.Statuses);
         Assert.Equal(StatusLevel.Error, status.Level);
-        Assert.Equal("DeskPilot's tools did not connect to Claude Code: failed", status.Message);
+        Assert.Equal("Bloqz Pilot's tools did not connect to Claude Code: failed", status.Message);
     }
 
     [Fact]

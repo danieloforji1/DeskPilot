@@ -173,7 +173,7 @@ internal sealed class OllamaProvider : IChatProvider
         if (reply.Json is not JsonObject root || root["message"] is not JsonObject message)
         {
             var err = reply.ErrorMessage;
-            throw new ProviderException($"{ProviderName} returned a response DeskPilot could not read" + (err.Length > 0 ? $": {_transport.Scrub(err)}" : "."));
+            throw new ProviderException($"{ProviderName} returned a response Bloqz Pilot could not read" + (err.Length > 0 ? $": {_transport.Scrub(err)}" : "."));
         }
 
         var content = JsonUtil.Str(message["content"]) ?? "";

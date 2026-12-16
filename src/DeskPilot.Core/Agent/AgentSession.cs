@@ -20,7 +20,7 @@ namespace DeskPilot.Core.Agent;
 /// </summary>
 public sealed class AgentSession : IAgentSession
 {
-    internal const string BusyMessage = "DeskPilot is already working on a request";
+    internal const string BusyMessage = "Bloqz Pilot is already working on a request";
     internal const string NewConversationMessage = "Started a new conversation";
 
     private static readonly TimeSpan InterruptTimeout = TimeSpan.FromSeconds(10);
@@ -95,7 +95,7 @@ public sealed class AgentSession : IAgentSession
             catch (Exception ex)
             {
                 Log.Error("The safety guard could not be created; every computer action will be denied", ex);
-                guard = new DenyAllSafetyGuard("DeskPilot's safety guard failed to start, so actions are disabled. Restart DeskPilot.");
+                guard = new DenyAllSafetyGuard("Bloqz Pilot's safety guard failed to start, so actions are disabled. Restart Bloqz Pilot.");
             }
 
             IToolHost computerTools;
@@ -178,7 +178,7 @@ public sealed class AgentSession : IAgentSession
     public async Task<TurnResult> SendAsync(string message, CancellationToken ct = default)
     {
         message ??= "";
-        if (Volatile.Read(ref _disposed) != 0) return Rejected("DeskPilot is closing");
+        if (Volatile.Read(ref _disposed) != 0) return Rejected("Bloqz Pilot is closing");
         if (string.IsNullOrWhiteSpace(message)) return Rejected("Type a message first");
 
         lock (_stateGate)
@@ -391,7 +391,7 @@ public sealed class AgentSession : IAgentSession
         if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
         try
         {
-            await StopAsync("DeskPilot is closing").ConfigureAwait(false);
+            await StopAsync("Bloqz Pilot is closing").ConfigureAwait(false);
         }
         catch (Exception ex)
         {

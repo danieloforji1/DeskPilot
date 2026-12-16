@@ -1,4 +1,6 @@
-# Windows build, install, and enable P6 agent
+# Bloqz Pilot — Windows build, install, and first run
+
+Product display name: **Bloqz Pilot**. The published exe remains `DeskPilot.exe` (assembly/project names unchanged for compatibility). Settings still live under `%APPDATA%\DeskPilot\`.
 
 ## Build (developer machine)
 
@@ -20,70 +22,45 @@ dotnet publish src\DeskPilot\DeskPilot.csproj -c Release -r win-x64
 
 Output: `bin\publish\` (see project `PublishDir`).
 
-## Install
+## First run (P6 ready by default)
 
 1. Copy the published exe (or run from `bin\Release\net10.0-windows\`).
-2. First launch creates `%AppData%\DeskPilot\settings.json` (or portable `DeskPilotData\`).
-3. Optional: clone the vault:
+2. First launch creates `%AppData%\DeskPilot\settings.json` with **P6 agent already enabled**:
+   - `p6Agent.enabled`, Teach / Video / Performance, Skill Runner, vault overlay, `executionMode: auto`
+   - **Staging-safe:** `allowStagingSkillOps: false`, `requireScopedApprovalForMutations: true`
+   - SafetyGuard, confirmation gates, stop hotkey / failsafe corner are unchanged
+3. Point Bloqz Pilot at a vault (only if auto-discovery misses it):
 
 ```bat
 git clone https://github.com/danieloforji1/p6-agent-vault C:\vaults\p6-agent-vault
-cd C:\vaults\p6-agent-vault
-git checkout cursor/p6-vault-v2-intelligence-ad37
 ```
 
-## Enable P6 agent
+**Vault discovery order** (first hit wins):
 
-**UI:** Settings → enable **Advanced mode** (Interface) → **Advanced** → **P6 agent (experimental)**.
+1. `p6Agent.vaultPath` in Settings → **P6 agent**
+2. Notes `vault.path` if that folder looks like a P6 vault
+3. Env: `BLOQZ_P6_VAULT`, `P6_AGENT_VAULT`, or `DESKPILOT_P6_VAULT`
+4. Sibling / common folders: `p6-agent-vault` next to the exe or cwd, `~\vaults\p6-agent-vault`, `~\p6-agent-vault`, `C:\vaults\p6-agent-vault`
 
-Or edit `settings.json`:
+### What you still need
 
-```json
-{
-  "vault": {
-    "path": "C:\\vaults\\p6-agent-vault",
-    "enabled": true,
-    "allowWrites": false
-  },
-  "p6Agent": {
-    "enabled": true,
-    "vaultPath": "C:\\vaults\\p6-agent-vault",
-    "useVaultSystemPrompt": true,
-    "retrieveMemoryBeforeTask": true,
-    "recordExperiences": true,
-    "requireScopedApprovalForMutations": true,
-    "skillRunnerEnabled": true,
-    "executionMode": "auto",
-    "autoExecuteRoutedSkills": true,
-    "teachModeEnabled": true,
-    "videoLearningEnabled": true,
-    "performanceUiEnabled": true,
-    "allowStagingSkillOps": false,
-    "defaultApplication": "P6_Professional"
-  },
-  "safety": {
-    "confirm": "riskyOnly",
-    "dryRun": true
-  }
-}
-```
+| Need | Why |
+|------|-----|
+| Model provider ready | Claude Code login (`claude auth login`) **or** an API key in Models & providers |
+| Vault path (if not discovered) | Knowledge overlay + P6 prompts |
+| Primavera P6 / Excel open when relevant | Desktop automation needs the real UI |
+| Optional: turn on Dry run | Settings → Safety — useful for first live mutations |
+| Optional: `allowStagingSkillOps` | Only when intentionally testing candidate P6 skills |
 
-Restart DeskPilot after saving.
-
-### UI surfaces (when `enabled`)
+### UI
 
 | Control | Where |
 |---------|--------|
+| P6 toggles / vault path | Settings → **P6 agent** (always visible; not under Advanced) |
 | Mode combo (auto/discovery/skill/turbo) | Main window top bar |
-| Effective mode banner | Status events + mode label |
 | P6 Intelligence hub | Skills / Teach / Memory / Performance / Video |
-| Teach Mode window | Hub or toolbar (needs `teachModeEnabled`) |
 
-### First runs
-
-- Keep `safety.dryRun: true` and use staging schedules.
-- Leave `allowStagingSkillOps: false` until you intentionally test candidate P6 skills.
-- Turbo auto-executes **verified** generic desktop skills only (e.g. list windows) when inputs are ready — never unverified P6 candidates.
+Turbo may auto-execute **verified** generic desktop skills only — never unverified P6 candidates while staging ops stay off.
 
 ## Tests on Windows
 

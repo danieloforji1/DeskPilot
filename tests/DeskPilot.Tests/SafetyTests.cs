@@ -75,7 +75,7 @@ public class SafetyTests
         Assert.Equal(SafetyDecision.Deny, (await s.Check(Click())).Decision);
     }
 
-    // ------------------------------------------------------------ DeskPilot's own windows
+    // ------------------------------------------------------------ Bloqz Pilot's own windows
 
     [Fact]
     public async Task Own_windows_are_never_a_target()
@@ -89,7 +89,7 @@ public class SafetyTests
 
         var click = await s.Check(Click());
         Assert.Equal(SafetyDecision.Deny, click.Decision);
-        Assert.Contains("DeskPilot's own window", click.Reason);
+        Assert.Contains("Bloqz Pilot's own window", click.Reason);
         Assert.Contains("focus_window", click.Reason);
 
         Assert.Equal(SafetyDecision.Deny, (await s.Check(Focus(own))).Decision);
@@ -120,7 +120,7 @@ public class SafetyTests
         });
         var verdict = await s.Check(Click());
         Assert.Equal(SafetyDecision.Deny, verdict.Decision);
-        Assert.Contains("blocked in DeskPilot settings", verdict.Reason);
+        Assert.Contains("blocked in Bloqz Pilot settings", verdict.Reason);
         Assert.Contains("ask the user", verdict.Reason);
     }
 
@@ -179,7 +179,7 @@ public class SafetyTests
         var click = await s.Check(Click());
         Assert.Equal(SafetyDecision.Deny, click.Decision);
         Assert.Contains("runs as administrator", click.Reason);
-        Assert.Contains("enable Administrator mode in DeskPilot settings", click.Reason);
+        Assert.Contains("enable Administrator mode in Bloqz Pilot settings", click.Reason);
         Assert.Equal(SafetyDecision.Deny, (await s.Check(Move())).Decision);
         Assert.Equal(SafetyDecision.Deny, (await s.Check(Focus(admin))).Decision);
 

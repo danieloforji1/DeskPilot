@@ -1,11 +1,13 @@
 namespace DeskPilot.Core.Settings;
 
 /// <summary>
-/// Where DeskPilot keeps its files. Portable mode: if a file named "portable.txt" sits next
+/// Where the app keeps its files. Portable mode: if a file named "portable.txt" sits next
 /// to the exe, everything is stored in a "DeskPilotData" folder beside the exe instead.
+/// Folder key stays "DeskPilot" for compatibility; user-facing name is <see cref="ProductBrand.DisplayName"/>.
 /// </summary>
 public static class AppPaths
 {
+    /// <summary>On-disk / env folder key. Do not rename lightly — breaks existing installs.</summary>
     public const string AppName = "DeskPilot";
 
     private static string? _overrideRoot;

@@ -119,7 +119,7 @@ public sealed class LinuxIntegrationX11Tests
             }
             if (app.HasExited) Assert.Fail("the app exited: " + await stderr);
             Assert.NotNull(mine);
-            Assert.Contains("DeskPilot", mine!.Title, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("Bloqz Pilot", mine!.Title, StringComparison.OrdinalIgnoreCase);
 
             var log = Directory.GetFiles(Path.Combine(home, ".local", "share", "DeskPilot", "logs"), "*.log").Single();
             var text = await File.ReadAllTextAsync(log);

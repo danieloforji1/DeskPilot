@@ -67,7 +67,7 @@ public partial class App : Application
     {
         try
         {
-            Log.Info($"DeskPilot {typeof(App).Assembly.GetName().Version} starting (Linux)");
+            Log.Info($"Bloqz Pilot {typeof(App).Assembly.GetName().Version} starting (Linux)");
             bool startMinimized = args.Any(a => string.Equals(a, MinimizedSwitch, StringComparison.Ordinal));
 
             _sessionInfo = LinuxSession.Detect();
@@ -127,7 +127,7 @@ public partial class App : Application
         catch (Exception ex)
         {
             Log.Error("Startup failed", ex);
-            await MessageWindow.ShowAsync(_main, "DeskPilot could not start",
+            await MessageWindow.ShowAsync(_main, "Bloqz Pilot could not start",
                 $"{ex.Message}\n\nDetails are in the log file:\n{Log.FilePath}", MessageKind.Error);
             await ExitAsync(askIfBusy: false);
         }
@@ -146,7 +146,7 @@ public partial class App : Application
             notes = Array.Empty<string>();
         }
         if (_sessionInfo.Kind == LinuxSessionKind.None && notes.Count == 0)
-            notes = new[] { "No graphical session was found (neither WAYLAND_DISPLAY nor DISPLAY is set). Start DeskPilot from your desktop session." };
+            notes = new[] { "No graphical session was found (neither WAYLAND_DISPLAY nor DISPLAY is set). Start Bloqz Pilot from your desktop session." };
 
         string? logPath = null;
         try { logPath = Log.FilePath; }
@@ -231,7 +231,7 @@ public partial class App : Application
     {
         Log.Info(_tray != null
             ? "Main window hidden to the tray"
-            : "Main window hidden; no tray icon is available, start DeskPilot again to show it");
+            : "Main window hidden; no tray icon is available, start Bloqz Pilot again to show it");
     }
 
     private TrayIconService? CreateTray()
@@ -309,12 +309,12 @@ public partial class App : Application
         if (_exiting) return;
         if (askIfBusy && _viewModel is { IsBusy: true } && _main is { IsVisible: true })
         {
-            bool stop = await MessageWindow.ShowAsync(_main, "DeskPilot is working on a task",
+            bool stop = await MessageWindow.ShowAsync(_main, "Bloqz Pilot is working on a task",
                 "Stop it and exit?", MessageKind.Question, primary: "Stop and exit", secondary: "Keep working");
             if (!stop) return;
         }
         _exiting = true;
-        Log.Info("DeskPilot exiting");
+        Log.Info("Bloqz Pilot exiting");
 
         try { _main?.SaveBounds(); }
         catch (Exception ex) { Log.Error("Saving the window position failed", ex); }
@@ -405,7 +405,7 @@ public partial class App : Application
         try
         {
             await MessageWindow.ShowAsync(_main, "Something went wrong",
-                $"{ex.Message}\n\nDeskPilot keeps running. Details were written to the log file:\n{Log.FilePath}", MessageKind.Warning);
+                $"{ex.Message}\n\nBloqz Pilot keeps running. Details were written to the log file:\n{Log.FilePath}", MessageKind.Warning);
         }
         catch (Exception)
         {

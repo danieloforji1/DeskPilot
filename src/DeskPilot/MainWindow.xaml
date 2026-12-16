@@ -4,7 +4,7 @@
         xmlns:vm="clr-namespace:DeskPilot.ViewModels"
         xmlns:svc="clr-namespace:DeskPilot.Services"
         xmlns:conv="clr-namespace:DeskPilot.Converters"
-        Title="DeskPilot"
+        Title="Bloqz Pilot"
         Width="980" Height="720" MinWidth="880" MinHeight="480"
         WindowStartupLocation="CenterScreen"
         Icon="/DeskPilot;component/Assets/DeskPilot.ico"
@@ -172,10 +172,10 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <Image Source="{StaticResource AppLogo}" Width="26" Height="26" Margin="0,1,12,0" VerticalAlignment="Top"
-                       RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="DeskPilot" />
+                       RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Bloqz Pilot" />
                 <RichTextBox Grid.Column="1" Style="{StaticResource MarkdownText}"
                              svc:MarkdownView.Text="{Binding Text}"
-                             AutomationProperties.Name="DeskPilot reply" />
+                             AutomationProperties.Name="Bloqz Pilot reply" />
             </Grid>
         </DataTemplate>
 
@@ -458,10 +458,10 @@
             <StackPanel x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="540" Margin="24"
                         Visibility="{Binding HasItems, Converter={StaticResource InverseBoolToVis}}">
                 <Image Source="{StaticResource AppLogo}" Width="56" Height="56" RenderOptions.BitmapScalingMode="HighQuality" />
-                <TextBlock Text="What should DeskPilot do?" FontSize="21" FontWeight="SemiBold"
+                <TextBlock Text="What should Bloqz Pilot do?" FontSize="21" FontWeight="SemiBold"
                            HorizontalAlignment="Center" Margin="0,16,0,6" />
                 <TextBlock Style="{StaticResource CaptionText}" FontSize="13" TextAlignment="Center"
-                           Text="Describe a task in plain words. DeskPilot looks at your screen and uses the mouse and keyboard to do it. You can take back control at any time." />
+                           Text="Describe a task in plain words. Bloqz Pilot looks at your screen and uses the mouse and keyboard to do it. You can take back control at any time." />
                 <TextBlock Text="{Binding StopHotkeyText}" FontSize="12" HorizontalAlignment="Center" Margin="0,8,0,0"
                            Foreground="{DynamicResource AccentHoverBrush}" />
                 <ItemsControl ItemsSource="{Binding Examples}" Margin="0,20,0,0" Focusable="False">
@@ -516,9 +516,9 @@
                              AcceptsReturn="True" TextWrapping="Wrap" MinHeight="44" MaxHeight="190"
                              VerticalScrollBarVisibility="Auto" SpellCheck.IsEnabled="True"
                              PreviewKeyDown="OnInputPreviewKeyDown"
-                             AutomationProperties.Name="Message to DeskPilot"
+                             AutomationProperties.Name="Message to Bloqz Pilot"
                              AutomationProperties.HelpText="Enter sends, Shift+Enter adds a new line" />
-                    <TextBlock Text="Tell DeskPilot what to do..." IsHitTestVisible="False" Margin="11,10,0,0" FontSize="14"
+                    <TextBlock Text="Tell Bloqz Pilot what to do..." IsHitTestVisible="False" Margin="11,10,0,0" FontSize="14"
                                Foreground="{DynamicResource MutedTextBrush}"
                                Visibility="{Binding InputText, Converter={StaticResource EmptyToVisible}}" />
 

@@ -330,7 +330,7 @@ public class CoreOnLinuxTests
         await io.SendAsync(Initialize(1));
 
         Assert.Equal(McpBridge.ExitOk, await bridge.WaitAsync(Patience));
-        Assert.Contains("DeskPilot closed the connection.", Encoding.UTF8.GetString(stderr.ToArray()));
+        Assert.Contains("Bloqz Pilot closed the connection.", Encoding.UTF8.GetString(stderr.ToArray()));
         Assert.Empty(tools.Calls);
         await WaitUntil(() => diagnostics.Any(d => d.Contains("did not present the session token")), "the rejection to be logged");
     }
@@ -658,7 +658,7 @@ public class PackagingScriptTests
     {
         var entry = DesktopEntry(Packaging("deskpilot.desktop"));
         Assert.Equal("Application", entry["Type"]);
-        Assert.Equal("DeskPilot", entry["Name"]);
+        Assert.Equal("Bloqz Pilot", entry["Name"]);
         Assert.Equal("deskpilot", entry["Exec"]);
         Assert.Equal("deskpilot", entry["Icon"]);
         Assert.Equal("false", entry["Terminal"]);
@@ -820,7 +820,7 @@ public class PackagingScriptTests
             var env = new Dictionary<string, string?> { ["HOME"] = home, ["XDG_DATA_HOME"] = null, ["XDG_CONFIG_HOME"] = null };
             var (exit, output) = Run("sh", env, Packaging("install.sh"), program);
             Assert.True(exit == 0, output);
-            Assert.Contains("DeskPilot is installed for", output);
+            Assert.Contains("Bloqz Pilot is installed for", output);
             Assert.Contains("Desktop session:", output);
 
             var installed = Path.Combine(home, ".local", "bin", "deskpilot");
@@ -847,7 +847,7 @@ public class PackagingScriptTests
 
             (exit, output) = Run("sh", env, Packaging("uninstall.sh"));
             Assert.True(exit == 0, output);
-            Assert.Contains("DeskPilot is uninstalled.", output);
+            Assert.Contains("Bloqz Pilot is uninstalled.", output);
             var left = Directory.EnumerateFiles(home, "*", SearchOption.AllDirectories)
                 .Select(f => Path.GetRelativePath(home, f)).OrderBy(f => f, StringComparer.Ordinal).ToArray();
             Assert.Equal(others.OrderBy(f => f, StringComparer.Ordinal).ToArray(), left);

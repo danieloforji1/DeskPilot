@@ -441,7 +441,7 @@ public sealed class VaultToolHost : IToolHost
     private static ToolResult Append(VaultIndex index, VaultSettings v, JsonElement args, CancellationToken ct)
     {
         if (!v.AllowWrites)
-            return ToolResult.Error("Writing to the vault is turned off in DeskPilot's settings (Vault: allow writes).");
+            return ToolResult.Error("Writing to the vault is turned off in Bloqz Pilot's settings (Vault: allow writes).");
 
         var text = JsonArgs.GetString(args, "text") ?? "";
         if (text.Trim().Length == 0) return ToolResult.Error("vault_append needs some text to add.");

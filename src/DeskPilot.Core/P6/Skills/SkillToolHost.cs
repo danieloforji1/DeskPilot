@@ -54,7 +54,7 @@ public sealed class SkillToolHost : IToolHost
                 "Validate a skill and show the deterministic execution plan without running desktop actions.",
                 """{"type":"object","properties":{"skill_id":{"type":"string","description":"Skill id, e.g. skill.desktop.list_windows"},"inputs":{"type":"object","description":"Skill input values as string fields"}},"required":["skill_id"]}"""),
             ToolSpec.Create("skill_run",
-                "Run a registered skill deterministically through DeskPilot tools (SafetyGuard applies). No LLM between skill ops. Prefer verified generic desktop skills; staging/untested ops require p6Agent.allowStagingSkillOps.",
+                "Run a registered skill deterministically through Bloqz Pilot tools (SafetyGuard applies). No LLM between skill ops. Prefer verified generic desktop skills; staging/untested ops require p6Agent.allowStagingSkillOps.",
                 """{"type":"object","properties":{"skill_id":{"type":"string","description":"Skill id"},"inputs":{"type":"object","description":"Skill input values as string fields"}},"required":["skill_id"]}"""),
             ToolSpec.Create("skill_route",
                 "Deterministically match a user request to a registered skill (alias/keywords). Does not invent project or activity ids.",

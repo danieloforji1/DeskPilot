@@ -1,17 +1,20 @@
 namespace DeskPilot.Core.Settings;
 
 /// <summary>
-/// Feature-flagged P6 specialist mode. Off by default so upstream DeskPilot behavior is unchanged
-/// until the user points at a p6-agent-vault and enables the mode.
+/// Primavera P6 / Excel specialist mode for Bloqz Pilot. On by default with staging-safe
+/// mutation gates: SafetyGuard, scoped approval, and <see cref="AllowStagingSkillOps"/> remain
+/// required for high-impact edits. Point <see cref="VaultPath"/> (or env BLOQZ_P6_VAULT) at a
+/// p6-agent-vault clone when auto-discovery does not find one.
 /// </summary>
 public sealed class P6AgentSettings
 {
     /// <summary>Master switch. When false, no P6 hooks, memory, or mutation gates run.</summary>
-    public bool Enabled { get; set; }
+    public bool Enabled { get; set; } = true;
 
     /// <summary>
     /// Path to a p6-agent-vault clone (directory containing INDEX.md / AGENT_SYSTEM_PROMPT.md).
-    /// When empty, falls back to Vault.Path if that folder looks like a P6 vault.
+    /// Empty = try vault.path, then env BLOQZ_P6_VAULT / P6_AGENT_VAULT / DESKPILOT_P6_VAULT,
+    /// then common sibling/home clone locations.
     /// </summary>
     public string VaultPath { get; set; } = "";
 
@@ -46,7 +49,10 @@ public sealed class P6AgentSettings
     /// </summary>
     public string SkillRegistryPath { get; set; } = "";
 
-    /// <summary>Allow staging/untested_desktop ops in skill_run (default false — production-safe).</summary>
+    /// <summary>
+    /// Allow staging/untested_desktop ops in skill_run. Default false — production-safe; turn on only
+    /// when intentionally testing candidate P6/Excel skills.
+    /// </summary>
     public bool AllowStagingSkillOps { get; set; }
 
     /// <summary>When true, skill_run only accepts verified/production_eligible skills (Turbo-style).</summary>
@@ -54,18 +60,17 @@ public sealed class P6AgentSettings
 
     /// <summary>
     /// When true and routing confidence is high, prepend a hint that skill_run can execute without per-op LLM.
-    /// Does not auto-execute (user/model still invokes skill_run, or a future Skill/Turbo mode may).
     /// </summary>
     public bool SuggestRoutedSkills { get; set; } = true;
 
-    /// <summary>Experimental Teach Mode (tools + WPF window). Off by default.</summary>
-    public bool TeachModeEnabled { get; set; }
+    /// <summary>Teach Mode (tools + WPF window). On by default in Bloqz Pilot.</summary>
+    public bool TeachModeEnabled { get; set; } = true;
 
-    /// <summary>Experimental Video Learning (local ingest + optional deps). Off by default.</summary>
-    public bool VideoLearningEnabled { get; set; }
+    /// <summary>Video Learning (local ingest + optional deps). On by default; no remote download.</summary>
+    public bool VideoLearningEnabled { get; set; } = true;
 
-    /// <summary>Experimental measured-only performance summary tools/UI. Off by default.</summary>
-    public bool PerformanceUiEnabled { get; set; }
+    /// <summary>Measured-only performance summary tools/UI. On by default.</summary>
+    public bool PerformanceUiEnabled { get; set; } = true;
 
     /// <summary>
     /// Preferred execution mode: auto | discovery | skill | turbo (default auto).

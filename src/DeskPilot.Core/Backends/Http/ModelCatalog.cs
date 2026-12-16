@@ -140,7 +140,7 @@ public sealed class ModelCatalog : IModelCatalog
         if (!reply.IsSuccess) return new ModelListResult(suggestions, transport.ErrorFor(reply, null).Message);
 
         if (reply.Json is null)
-            return new ModelListResult(suggestions, $"{transport.ProviderName} returned a model list DeskPilot could not read.");
+            return new ModelListResult(suggestions, $"{transport.ProviderName} returned a model list Bloqz Pilot could not read.");
         var live = ParseOpenAiModels(reply.Json);
         return new ModelListResult(Merge(suggestions, live), null);
     }

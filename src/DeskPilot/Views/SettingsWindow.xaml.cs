@@ -400,7 +400,7 @@ public partial class SettingsWindow : Window
             }
 
             if (warning != null)
-                MessageBox.Show(this, warning, "DeskPilot", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, warning, "Bloqz Pilot", MessageBoxButton.OK, MessageBoxImage.Warning);
 
             if (closeOnSuccess) CloseWithResult(true);
             return true;

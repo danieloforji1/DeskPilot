@@ -284,7 +284,7 @@ internal sealed class AnthropicProvider : IChatProvider
     private ProviderResponse ParseReply(HttpReply reply)
     {
         if (reply.Json is not JsonObject root || root["content"] is not JsonArray content)
-            throw new ProviderException($"{ProviderName} returned a response DeskPilot could not read.");
+            throw new ProviderException($"{ProviderName} returned a response Bloqz Pilot could not read.");
 
         var texts = new List<string>();
         var thoughts = new List<string>();

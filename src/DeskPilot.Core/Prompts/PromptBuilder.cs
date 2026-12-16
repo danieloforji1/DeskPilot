@@ -43,7 +43,7 @@ public static class PromptBuilder
 
         var coordinates = s.Screen.Coordinates == CoordinateMode.Normalized1000
             ? "Coordinates: x and y are on a 0-1000 scale across the screenshot (0,0 = top-left, 1000,1000 = bottom-right), whatever the real resolution."
-            : "Coordinates: x and y are pixels of the screenshot image you see (0,0 = top-left). DeskPilot converts them to the real screen.";
+            : "Coordinates: x and y are pixels of the screenshot image you see (0,0 = top-left). Bloqz Pilot converts them to the real screen.";
 
         var vault = "";
         if (ctx.VaultAvailable)

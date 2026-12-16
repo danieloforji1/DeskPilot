@@ -30,18 +30,18 @@ public sealed class TrayIconService : IDisposable
             ForeColor = DarkMenuColors.Text,
             Padding = new Forms.Padding(2, 4, 2, 4),
         };
-        var showItem = AddItem("Show DeskPilot", () => ShowRequested?.Invoke());
+        var showItem = AddItem("Show Bloqz Pilot", () => ShowRequested?.Invoke());
         showItem.Font = new Drawing.Font(showItem.Font, Drawing.FontStyle.Bold);
         _stopItem = AddItem("Stop the current task", () => StopRequested?.Invoke());
         _stopItem.Enabled = false;
         AddItem("Settings", () => SettingsRequested?.Invoke());
         _menu.Items.Add(new Forms.ToolStripSeparator());
-        AddItem("Exit DeskPilot", () => ExitRequested?.Invoke());
+        AddItem("Exit Bloqz Pilot", () => ExitRequested?.Invoke());
 
         _notifyIcon = new Forms.NotifyIcon
         {
             Icon = _icon ?? Drawing.SystemIcons.Application,
-            Text = "DeskPilot",
+            Text = "Bloqz Pilot",
             ContextMenuStrip = _menu,
             Visible = true,
         };
@@ -68,7 +68,7 @@ public sealed class TrayIconService : IDisposable
             AgentState.Error => "error",
             _ => "idle",
         };
-        _notifyIcon.Text = $"DeskPilot ({label})";
+        _notifyIcon.Text = $"Bloqz Pilot ({label})";
     }
 
     public void ShowBalloon(string title, string text)

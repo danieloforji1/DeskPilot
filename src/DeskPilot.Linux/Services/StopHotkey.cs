@@ -108,7 +108,7 @@ public static class StopHint
     public const string WaylandStatus = "Stop: overlay button, tray or top-left corner";
     public const string WaylandStatusNoCorner = "Stop: overlay button or tray";
     public const string WaylandTooltip =
-        "Wayland does not let apps register global hotkeys. Stop DeskPilot with the Stop button on the overlay, " +
+        "Wayland does not let apps register global hotkeys. Stop Bloqz Pilot with the Stop button on the overlay, " +
         "the tray icon, or by moving the mouse into the top-left corner of the screen (when that failsafe is on).";
 
     /// <summary>True when a global stop hotkey can exist in this session (X11 only).</summary>

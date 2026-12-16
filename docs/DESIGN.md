@@ -1,6 +1,6 @@
-# DeskPilot design
+# Bloqz Pilot design
 
-DeskPilot is a Windows desktop app (WPF, .NET 10, one self-contained exe) that lets an AI model operate the
+**Bloqz Pilot** (fork of Nitro70/DeskPilot) is a Windows desktop app (WPF, .NET 10, one self-contained exe) that lets an AI model operate the
 user's computer: it sees the screen through screenshots and acts with the mouse and keyboard. The default
 model provider is the user's own Claude subscription through the Claude Code CLI (no API key, no third
 party). Many other providers are supported. Nothing about any particular user is hard-coded: every path,

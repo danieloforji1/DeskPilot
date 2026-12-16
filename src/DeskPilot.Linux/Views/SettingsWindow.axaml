@@ -3,7 +3,7 @@
         xmlns:vm="using:DeskPilot.Linux.ViewModels"
         x:Class="DeskPilot.Linux.Views.SettingsWindow"
         x:DataType="vm:SettingsViewModel"
-        Title="DeskPilot settings" Width="1000" Height="720" MinWidth="780" MinHeight="520"
+        Title="Bloqz Pilot settings" Width="1000" Height="720" MinWidth="780" MinHeight="520"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}">
     <Window.Styles>
@@ -264,7 +264,7 @@
                                 </StackPanel>
 
                                 <CheckBox Content="Supports vision (sees screenshots)" IsChecked="{Binding SupportsVision}" Classes="option" Margin="0,16,0,0" />
-                                <TextBlock Classes="hint" Text="Turn off for text-only models: DeskPilot then describes the screen with accessibility (AT-SPI) text instead of images." />
+                                <TextBlock Classes="hint" Text="Turn off for text-only models: Bloqz Pilot then describes the screen with accessibility (AT-SPI) text instead of images." />
 
                                 <StackPanel Orientation="Horizontal" Margin="0,18,0,0" Spacing="12">
                                     <Button Content="Test connection" Command="{Binding TestConnectionCommand}" Classes="ghost" />
@@ -326,7 +326,7 @@
                 <StackPanel IsVisible="{Binding SelectedSectionKey, Converter={x:Static vm:SettingsEqualsConverter.Instance}, ConverterParameter=vault}">
                     <TextBlock Text="Vault" Classes="section-header" />
                     <TextBlock Classes="intro"
-                               Text="A vault is an optional folder of notes, such as an Obsidian vault. DeskPilot does not read it up front: the agent searches it only when a request needs something written there, and then reads just the matching lines." />
+                               Text="A vault is an optional folder of notes, such as an Obsidian vault. Bloqz Pilot does not read it up front: the agent searches it only when a request needs something written there, and then reads just the matching lines." />
 
                     <TextBlock Text="Vault folder" Classes="field-label" />
                     <DockPanel>
@@ -388,7 +388,31 @@
                     </Border>
                 </StackPanel>
 
-                <!-- 4. Safety -->
+                <!-- 4. P6 agent -->
+                <StackPanel IsVisible="{Binding SelectedSectionKey, Converter={x:Static vm:SettingsEqualsConverter.Instance}, ConverterParameter=p6}">
+                    <TextBlock Text="P6 agent" Classes="section-header" />
+                    <TextBlock Classes="intro"
+                               Text="Bloqz Pilot's Primavera P6 / Excel specialist mode. On by default with staging-safe mutation gates. SafetyGuard, scoped approval, and the emergency stop remain required for high-impact edits." />
+                    <CheckBox Content="Enable P6 agent mode" IsChecked="{Binding P6AgentEnabled}" Classes="option" Margin="0,12,0,0" />
+                    <TextBlock Text="P6 vault path" Classes="field-label" />
+                    <TextBox Text="{Binding P6VaultPath}" AutomationProperties.Name="P6 vault path" />
+                    <TextBlock Text="{Binding P6VaultStatus}" Classes="hint" />
+                    <TextBlock Classes="hint"
+                               Text="Leave empty to auto-discover: env BLOQZ_P6_VAULT / P6_AGENT_VAULT, sibling folder p6-agent-vault, or ~/vaults/p6-agent-vault." />
+                    <CheckBox Content="Skill Runner tools" IsChecked="{Binding P6SkillRunnerEnabled}" Classes="option" Margin="0,16,0,0" />
+                    <CheckBox Content="Allow staging / untested desktop skill ops" IsChecked="{Binding P6AllowStagingSkillOps}" Classes="option" />
+                    <CheckBox Content="Record experiences to local memory" IsChecked="{Binding P6RecordExperiences}" Classes="option" />
+                    <CheckBox Content="Require scoped approval for high-impact mutations" IsChecked="{Binding P6RequireScopedApproval}" Classes="option" />
+                    <CheckBox Content="Teach Mode (UI + tools)" IsChecked="{Binding P6TeachModeEnabled}" Classes="option" />
+                    <CheckBox Content="Video Learning (local ingest)" IsChecked="{Binding P6VideoLearningEnabled}" Classes="option" />
+                    <CheckBox Content="Performance summary (measured samples only)" IsChecked="{Binding P6PerformanceUiEnabled}" Classes="option" />
+                    <TextBlock Text="Execution mode" Classes="field-label" />
+                    <ComboBox ItemsSource="{x:Static vm:SettingsViewModel.P6ExecutionModeChoices}" SelectedItem="{Binding P6ExecutionMode}"
+                              HorizontalAlignment="Left" MinWidth="200" AutomationProperties.Name="P6 execution mode" />
+                    <CheckBox Content="Auto-execute verified Turbo matches without an LLM turn" IsChecked="{Binding P6AutoExecuteRoutedSkills}" Classes="option" Margin="0,8,0,0" />
+                </StackPanel>
+
+                <!-- 5. Safety -->
                 <StackPanel IsVisible="{Binding SelectedSectionKey, Converter={x:Static vm:SettingsEqualsConverter.Instance}, ConverterParameter=safety}">
                     <TextBlock Text="Safety" Classes="section-header" />
 
@@ -400,9 +424,9 @@
                             <TextBlock Classes="hint"
                                        Text="When off, the agent cannot run sudo, pkexec, su or similar commands, cannot start programs that always ask for root, and cannot click or type into windows of programs running as root or into password prompts." />
                             <TextBlock Classes="intro" Margin="0,12,0,0"
-                                       Text="Passwords are always typed by you: DeskPilot never stores or enters your password. Running DeskPilot itself as root (for example with sudo) is not supported and not needed for Administrator mode: start it as your normal user." />
+                                       Text="Passwords are always typed by you: Bloqz Pilot never stores or enters your password. Running Bloqz Pilot itself as root (for example with sudo) is not supported and not needed for Administrator mode: start it as your normal user." />
                             <TextBlock Classes="warning" IsVisible="{Binding IsRunningAsRoot}"
-                                       Text="DeskPilot is running as root right now. This is not supported: close it and start it again as your normal user." />
+                                       Text="Bloqz Pilot is running as root right now. This is not supported: close it and start it again as your normal user." />
                         </StackPanel>
                     </Border>
 
@@ -546,7 +570,7 @@
                     <CheckBox Content="Advanced mode" IsChecked="{Binding AdvancedMode}" Classes="option" Margin="0,14,0,0" />
                     <TextBlock Classes="hint" Text="Shows the Advanced page: the system prompt editor and raw provider options such as extra arguments, headers and request JSON." />
 
-                    <CheckBox Content="Minimize DeskPilot while the agent works" IsChecked="{Binding MinimizeWhileWorking}" Classes="option" Margin="0,16,0,0" />
+                    <CheckBox Content="Minimize Bloqz Pilot while the agent works" IsChecked="{Binding MinimizeWhileWorking}" Classes="option" Margin="0,16,0,0" />
                     <CheckBox Content="Show the floating status overlay" IsChecked="{Binding ShowOverlay}" Classes="option" />
                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Spacing="10" IsEnabled="{Binding ShowOverlay}">
                         <TextBlock Text="Position" VerticalAlignment="Center" />
@@ -565,17 +589,17 @@
                     <TextBlock Classes="hint" Text="Click the box and press the combination you want, for example Ctrl+Alt+X. It stops the agent from anywhere in an X11 session." />
                     <TextBlock Text="{Binding HotkeySessionNote}" Classes="warning auto" />
 
-                    <CheckBox Content="Closing the window keeps DeskPilot in the tray" IsChecked="{Binding CloseToTray}" Classes="option" Margin="0,18,0,0" />
+                    <CheckBox Content="Closing the window keeps Bloqz Pilot in the tray" IsChecked="{Binding CloseToTray}" Classes="option" Margin="0,18,0,0" />
                     <CheckBox Content="Show the model's thinking" IsChecked="{Binding ShowThinking}" Classes="option" />
                     <CheckBox Content="Show screenshot thumbnails in the conversation" IsChecked="{Binding ShowScreenshots}" Classes="option" />
-                    <CheckBox Content="Start DeskPilot when I log in (minimized)" IsChecked="{Binding StartAtLogin}" Classes="option"
+                    <CheckBox Content="Start Bloqz Pilot when I log in (minimized)" IsChecked="{Binding StartAtLogin}" Classes="option"
                               AutomationProperties.Name="Start when I log in" />
                     <TextBlock Classes="hint" Text="Adds deskpilot.desktop to your autostart folder (~/.config/autostart), which GNOME, KDE, Xfce and most other desktops read." />
                     <CheckBox Content="Show the welcome page again at next start" IsChecked="{Binding ShowWelcomeAgain}" Classes="option" />
 
                     <Border Classes="card" Padding="16" Margin="0,24,0,0">
                         <StackPanel>
-                            <TextBlock Text="Where DeskPilot keeps its files" FontSize="15" FontWeight="SemiBold" />
+                            <TextBlock Text="Where Bloqz Pilot keeps its files" FontSize="15" FontWeight="SemiBold" />
                             <TextBlock Text="Settings file" Classes="field-label" />
                             <DockPanel>
                                 <Button DockPanel.Dock="Right" Content="Open folder" Click="OpenSettingsFolder_Click" Classes="ghost" Margin="6,0,0,0" />
@@ -597,7 +621,7 @@
 
                     <TextBlock Text="System prompt" Classes="field-label" />
                     <TextBlock Classes="intro"
-                               Text="The full instructions sent to the model before your request. Leave it empty to use the built-in prompt, which is kept up to date with DeskPilot. Your instructions (their own page) are added through the {{USER_INSTRUCTIONS}} placeholder." />
+                               Text="The full instructions sent to the model before your request. Leave it empty to use the built-in prompt, which is kept up to date with Bloqz Pilot. Your instructions (their own page) are added through the {{USER_INSTRUCTIONS}} placeholder." />
                     <WrapPanel Margin="0,8,0,0">
                         <Button Content="Load built-in prompt" Command="{Binding LoadBuiltInPromptCommand}" Classes="ghost" Margin="0,0,6,6"
                                 ToolTip.Tip="Copy the built-in prompt into the editor as a starting point" />
@@ -680,7 +704,7 @@
                                         <TextBlock Text="Reasoning style" Classes="field-label" />
                                         <ComboBox ItemsSource="{x:Static vm:ProfileViewModel.ReasoningStyles}" SelectedItem="{Binding SelectedReasoningStyleOption}"
                                                   HorizontalAlignment="Left" MinWidth="300" AutomationProperties.Name="Reasoning style" />
-                                        <TextBlock Classes="hint" Text="How this server expects thinking and effort settings. If requests fail with a reasoning error, DeskPilot retries without them." />
+                                        <TextBlock Classes="hint" Text="How this server expects thinking and effort settings. If requests fail with a reasoning error, Bloqz Pilot retries without them." />
                                     </StackPanel>
 
                                     <StackPanel IsVisible="{Binding IsAnthropicApi}">

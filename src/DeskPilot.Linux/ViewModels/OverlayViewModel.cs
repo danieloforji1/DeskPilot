@@ -72,7 +72,7 @@ public sealed class OverlayViewModel : ObservableObject
             AgentState.Stopping => "Stopping",
             AgentState.Error => "Error",
             AgentState.Idle => "Done",
-            _ => "DeskPilot is working",
+            _ => "Bloqz Pilot is working",
         };
     }
 

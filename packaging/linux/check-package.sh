@@ -40,10 +40,10 @@ bridge_runs() { # bridge_runs LABEL COMMAND...  (explains the problem and return
   shift
   output="$(timeout 60 "$@" --mcp-bridge "DeskPilot-mcp-check$$" "0123abcd" 2>&1 </dev/null)" || code=$?
   if [ "$code" -ne 3 ] || ! grep -q "DeskPilot is not running" <<<"$output"; then
-    echo "$label: --mcp-bridge exited with $code, expected 3 and 'DeskPilot is not running'. Output: $output" >&2
+    echo "$label: --mcp-bridge exited with $code, expected 3 and 'Bloqz Pilot is not running'. Output: $output" >&2
     return 1
   fi
-  ok "$label starts and runs the MCP bridge mode (exit 3: DeskPilot is not running)"
+  ok "$label starts and runs the MCP bridge mode (exit 3: Bloqz Pilot is not running)"
 }
 check_bridge() { bridge_runs "$@" || fail "$1 did not run"; }
 
@@ -78,7 +78,7 @@ as_user() { env -i HOME="$home" PATH="/usr/local/bin:/usr/bin:/bin" LANG=C.UTF-8
 
 out="$(as_user sh "$dir/install.sh")" || fail "install.sh failed: $out"
 indent "$out"
-grep -q "DeskPilot is installed for" <<<"$out" || fail "install.sh did not report the install"
+grep -q "Bloqz Pilot is installed for" <<<"$out" || fail "install.sh did not report the install"
 grep -q "Desktop session: none detected" <<<"$out" || fail "install.sh did not report the (missing) session"
 cmp "$dir/deskpilot" "$home/.local/bin/deskpilot" || fail "installed program differs"
 [ -x "$home/.local/bin/deskpilot" ] || fail "installed program is not executable"

@@ -90,7 +90,7 @@ public sealed class LinuxAutostart
     public static string BuildDesktopEntry(string exePath) =>
         "[Desktop Entry]\n" +
         "Type=Application\n" +
-        "Name=DeskPilot\n" +
+        "Name=Bloqz Pilot\n" +
         "Comment=Let an AI model operate your computer\n" +
         "Exec=" + BuildExec(exePath) + "\n" +
         "Icon=deskpilot\n" +
