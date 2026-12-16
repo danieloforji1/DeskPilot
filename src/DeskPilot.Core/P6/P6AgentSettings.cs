@@ -89,6 +89,13 @@ public sealed class P6AgentSettings
     /// </summary>
     public bool TeachUserCaptureEnabled { get; set; } = true;
 
+    /// <summary>
+    /// Teach Finish always runs LLM refine so candidates are parameterized for reuse.
+    /// Kept for settings round-trip compatibility; UI does not expose a toggle (always on).
+    /// Requires OpenAI-compatible / Anthropic API / Ollama. Falls back to deterministic compile if refine fails.
+    /// </summary>
+    public bool TeachAiRefineEnabled { get; set; } = true;
+
     /// <summary>Video Learning (local ingest + optional deps). On by default; no remote download.</summary>
     public bool VideoLearningEnabled { get; set; } = true;
 

@@ -768,6 +768,12 @@ public sealed class SettingsViewModel : SettingsBindableBase, IDisposable
         set => Through(Settings.P6Agent.TeachUserCaptureEnabled, value, v => Settings.P6Agent.TeachUserCaptureEnabled = v);
     }
 
+    public bool P6TeachAiRefineEnabled
+    {
+        get => Settings.P6Agent.TeachAiRefineEnabled;
+        set => Through(Settings.P6Agent.TeachAiRefineEnabled, value, v => Settings.P6Agent.TeachAiRefineEnabled = v);
+    }
+
     public bool P6VideoLearningEnabled
     {
         get => Settings.P6Agent.VideoLearningEnabled;

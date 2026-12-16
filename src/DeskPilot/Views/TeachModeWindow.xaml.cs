@@ -111,7 +111,7 @@ public partial class TeachModeWindow : Window
         RefreshUi();
     }
 
-    private void Finish_Click(object sender, RoutedEventArgs e)
+    private async void Finish_Click(object sender, RoutedEventArgs e)
     {
         if (!TeachEnabled)
         {
@@ -139,6 +139,8 @@ public partial class TeachModeWindow : Window
             }
 
             _session.P6.EnsureRegistry();
+            var purpose = Teach.TaskDescription;
+            var application = Teach.Application;
             var result = Teach.FinishAndCompile(_compiler);
             if (!result.Ok || result.Skill == null)
             {
@@ -147,12 +149,40 @@ public partial class TeachModeWindow : Window
                 return;
             }
 
-            var cleanup = result.Warnings.Count > 0
-                ? "\n\nCleanup (deterministic, no AI):\n- " + string.Join("\n- ", result.Warnings.Take(8))
+            var skill = result.Skill;
+            var notes = result.Warnings.ToList();
+            var aiUsed = false;
+
+            // Always AI-refine on Finish (Teach is rare; reuse quality matters more than a few tokens).
+            StatusText.Text = "AI refining skill for reuse (captured steps only — no video)…";
+            var profile = _store.Current.Profiles.FirstOrDefault(p => p.Id == _store.Current.ActiveProfileId)
+                ?? _store.Current.Profiles.FirstOrDefault();
+            if (profile != null)
+            {
+                var refiner = new SkillAiRefiner();
+                var refined = await refiner.TryRefineAsync(skill, purpose, application, profile).ConfigureAwait(true);
+                if (refined.Ok && refined.Skill != null)
+                {
+                    skill = refined.Skill;
+                    aiUsed = true;
+                    notes.AddRange(refined.Warnings);
+                    notes.Add(refined.Detail);
+                }
+                else
+                    notes.Add("AI refine unavailable: " + refined.Detail + " Using deterministic compile for now.");
+            }
+            else
+                notes.Add("AI refine unavailable: no active provider profile. Using deterministic compile.");
+
+            var cleanup = notes.Count > 0
+                ? "\n\nNotes:\n- " + string.Join("\n- ", notes.Take(10))
                 : "";
+            var how = aiUsed
+                ? "AI refined from your captured steps (not video) so different entries can reuse {{inputs}}."
+                : "Deterministic compile from captured steps (AI refine off or unavailable).";
             var register = MessageBox.Show(this,
-                $"Candidate skill `{result.Skill.SkillId}` compiled ({result.Skill.Workflow.Count} workflow steps).{cleanup}\n\n" +
-                "This is automation + heuristics — not LLM learning. Review before trusting.\n\nRegister into the skill registry? (Still candidate — not verified.)",
+                $"Candidate skill `{skill.SkillId}` ({skill.Workflow.Count} workflow steps).\n{how}{cleanup}\n\n" +
+                "Still a candidate — not auto-verified. Register into the skill registry?",
                 "Teach Mode", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 
             if (register)
@@ -162,13 +192,13 @@ public partial class TeachModeWindow : Window
                     MessageBox.Show(this, "Skill registry not ready.", "Teach Mode");
                 else
                 {
-                    registry.Upsert(result.Skill);
+                    registry.Upsert(skill);
                     MessageBox.Show(this, "Registered as candidate. Test with skill_plan / skill_run (staging ops need allowStagingSkillOps).", "Teach Mode");
                 }
             }
             else
             {
-                MessageBox.Show(this, "Compiled but not registered.\n" + string.Join("\n", result.Warnings), "Teach Mode");
+                MessageBox.Show(this, "Compiled but not registered.\n" + string.Join("\n", notes.Take(12)), "Teach Mode");
             }
         }
         catch (Exception ex)

@@ -410,6 +410,7 @@
                     <CheckBox Content="Teach Mode (UI + tools)" IsChecked="{Binding P6TeachModeEnabled}" Classes="option" />
                     <CheckBox Content="Record my mouse/keyboard in Teach Mode (authorized apps)" IsChecked="{Binding P6TeachUserCaptureEnabled}" Classes="option" IsEnabled="{Binding P6TeachModeEnabled}" />
                     <TextBlock Classes="hint" TextWrapping="Wrap" Text="Windows: capture user clicks/typing via UIA/hooks while recording. Linux user-capture hooks are not wired yet." />
+                    <TextBlock Classes="hint" TextWrapping="Wrap" Text="Teach Finish always AI-refines for reuse from captured steps (not video). Needs OpenAI-compatible / Anthropic API / Ollama." />
                     <CheckBox Content="Video Learning (local ingest)" IsChecked="{Binding P6VideoLearningEnabled}" Classes="option" />
                     <CheckBox Content="Performance summary (measured samples only)" IsChecked="{Binding P6PerformanceUiEnabled}" Classes="option" />
                     <TextBlock Text="Execution mode" Classes="field-label" />

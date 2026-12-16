@@ -4,7 +4,8 @@
 
 | Piece | Behavior |
 |-------|----------|
-| `SkillCompiler` | **Deterministic** (no LLM): candidate from experience/teach; drops failures, undo pairs, duplicate clicks, merges consecutive typing; never `allows_bulk`; never auto-verifies — human review still required |
+| `SkillCompiler` | **Deterministic** first pass: drops failures/undos/dup clicks, merges typing; never `allows_bulk`; never auto-verifies |
+| `SkillAiRefiner` | **Always** on Teach Finish: parameterize demo values → `{{inputs}}` for reuse; uses **captured steps JSON**, not video; API/Ollama only; falls back to heuristic if the active profile cannot refine |
 | `CorrectionRecorder` / `memory_record_correction` | Sanitized corrections → SQLite (`user_preference`) |
 | `TeachSession` + teach_* + `TeachModeWindow` + `WindowsTeachUserCapture` | Red light = recording: user mouse/keyboard on authorized apps (Win32 hooks + UIA) and/or agent tool calls; skip password fields; finish → candidate. Flag: `teachUserCaptureEnabled` (default on) |
 | `VideoLearningScaffold` | Local path ingest + SHA-256; probe FFmpeg/Whisper; skip missing deps; emit candidate stub for review |

@@ -12,6 +12,7 @@ public sealed class P6DefaultsTests
         Assert.True(s.P6Agent.Enabled);
         Assert.True(s.P6Agent.TeachModeEnabled);
         Assert.True(s.P6Agent.TeachUserCaptureEnabled);
+        Assert.True(s.P6Agent.TeachAiRefineEnabled);
         Assert.True(s.P6Agent.VideoLearningEnabled);
         Assert.True(s.P6Agent.PerformanceUiEnabled);
         Assert.True(s.P6Agent.SkillRunnerEnabled);

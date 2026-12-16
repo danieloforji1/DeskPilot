@@ -446,6 +446,7 @@
                     <CheckBox Content="Record my mouse/keyboard in Teach Mode (authorized apps)" IsChecked="{Binding P6TeachUserCaptureEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0"
                               IsEnabled="{Binding P6TeachModeEnabled}" />
                     <TextBlock Style="{StaticResource Hint}" Text="When Teach is recording, capture your clicks and typing in authorized processes via UIA/hooks (not only agent tools). Password fields are skipped." />
+                    <TextBlock Style="{StaticResource Hint}" Text="Teach Finish always AI-refines the skill for reuse (parameterizes different entries from captured steps — no video). Needs OpenAI-compatible / Anthropic API / Ollama on the active profile; otherwise falls back to deterministic compile." />
                     <CheckBox Content="Video Learning (local ingest + optional FFmpeg/Whisper)" IsChecked="{Binding P6VideoLearningEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
                     <CheckBox Content="Performance summary (measured samples only)" IsChecked="{Binding P6PerformanceUiEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
                     <TextBlock Text="Execution mode" Style="{StaticResource FieldLabel}" />

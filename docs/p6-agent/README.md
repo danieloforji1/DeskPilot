@@ -52,6 +52,7 @@ See **[status-matrix.md](./status-matrix.md)** for implemented / untested / prop
 | `useVaultSystemPrompt` | true | Overlay vault `AGENT_SYSTEM_PROMPT.md` |
 | `teachModeEnabled` | **true** | Teach UI/tools |
 | `teachUserCaptureEnabled` | **true** | Record user mouse/keyboard on authorized apps (Windows hooks + UIA) |
+| `teachAiRefineEnabled` | **true** (always on in UI) | Finish always LLM-refines Teach candidates for reusable `{{inputs}}` (steps only, not video; API/Ollama) |
 | `videoLearningEnabled` | **true** | Video ingest/pipeline |
 | `performanceUiEnabled` | **true** | Measured performance panel |
 | `requireScopedApprovalForMutations` | false when auto-approve on | High-impact edits need approval when auto-approve is off |

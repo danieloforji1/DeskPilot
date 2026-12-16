@@ -22,7 +22,7 @@
             <StackPanel>
                 <TextBlock Text="Teach Mode" FontSize="18" FontWeight="SemiBold" />
                 <TextBlock Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,4,0,0"
-                           Text="Red light = recording your actions in authorized apps (UIA clicks, typing, shortcuts). Ctrl+Z undoes the last captured step. Finish cleans duplicates/undos/merged typing deterministically (no AI). Password fields skipped. Candidates are never auto-verified — review before trusting." />
+                           Text="Red light = recording your actions (UIA clicks, typing, shortcuts) — not a screen video. Ctrl+Z undoes the last step. Finish always AI-refines those steps into a reusable parameterized skill (no video sent). Needs an API/Ollama profile; otherwise deterministic fallback. Candidates are never auto-verified." />
             </StackPanel>
         </DockPanel>
 

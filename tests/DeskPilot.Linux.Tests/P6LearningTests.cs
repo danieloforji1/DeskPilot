@@ -75,6 +75,20 @@ public class P6LearningTests
     }
 
     [Fact]
+    public void Ai_refiner_parses_fenced_skill_json()
+    {
+        var json = """
+            ```json
+            {"skill_id":"skill.candidate.ai.demo","name":"Demo","purpose":"Rename activity","application":"P6_Professional","status":"candidate","workflow":[{"step":1,"op":"focus_window","description":"Focus P6","args":{"title":"{{window_title}}"}},{"step":2,"op":"ui_type","description":"Type name","args":{"text":"{{activity_name}}"}}],"inputs":[{"name":"window_title","type":"string","required":true},{"name":"activity_name","type":"string","required":true}],"allows_bulk":false}
+            ```
+            """;
+        Assert.True(SkillAiRefiner.TryParseSkill(json, out var skill, out var err), err);
+        Assert.NotNull(skill);
+        Assert.Equal(2, skill!.Workflow.Count);
+        Assert.Contains(skill.Inputs, i => i.Name == "activity_name");
+    }
+
+    [Fact]
     public void Compiler_cleans_teach_undo_duplicates_and_merges_typing()
     {
         var teach = new TeachSession();
