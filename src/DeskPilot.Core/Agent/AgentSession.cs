@@ -216,15 +216,33 @@ public sealed class AgentSession : IAgentSession
 
             // P6 mode: open memory DB, begin experience session, retrieve compact memories for the model.
             string modelMessage = message;
+            TurnResult? turboResult = null;
             try
             {
                 if (_p6.IsEnabled)
                 {
                     modelMessage = await _p6.PrepareTurnAsync(message, linked.Token).ConfigureAwait(false);
+                    var mode = _p6.LastModeDecision;
+                    if (mode != null)
+                    {
+                        Raise(new StatusEvent(
+                            $"P6 mode: {DeskPilot.Core.P6.Skills.AgentExecutionModeFormat.Display(mode.Preferred)}→{DeskPilot.Core.P6.Skills.AgentExecutionModeFormat.Display(mode.Effective)} — {mode.Reason}"));
+                    }
                     if (_store.Current.P6Agent?.RetrieveMemoryBeforeTask == true &&
                         !string.Equals(modelMessage, message, StringComparison.Ordinal))
                     {
                         Raise(new StatusEvent("P6 memory: retrieved prior experiences for this task."));
+                    }
+
+                    // Turbo / Auto→Turbo: run verified skill locally with no LLM between ops (and no LLM turn).
+                    turboResult = await _p6.TryAutoExecuteAsync(_tools, linked.Token).ConfigureAwait(false);
+                    if (turboResult != null)
+                    {
+                        Raise(new AssistantTextEvent(turboResult.FinalText ?? turboResult.Error ?? "Turbo skill finished."));
+                        Raise(new StatusEvent(turboResult.Outcome == TurnOutcome.Completed
+                            ? "Turbo: skill completed without an LLM turn."
+                            : "Turbo: skill failed; see details above.",
+                            turboResult.Outcome == TurnOutcome.Completed ? StatusLevel.Info : StatusLevel.Warning));
                     }
                 }
             }
@@ -240,11 +258,18 @@ public sealed class AgentSession : IAgentSession
 
             try
             {
-                await _backendGate.WaitAsync(linked.Token).ConfigureAwait(false);
-                gateHeld = true;
+                if (turboResult != null)
+                {
+                    result = turboResult;
+                }
+                else
+                {
+                    await _backendGate.WaitAsync(linked.Token).ConfigureAwait(false);
+                    gateHeld = true;
 
-                var (backend, failure) = await EnsureBackendAsync(settings, profile, sw, linked.Token).ConfigureAwait(false);
-                result = failure ?? await RunBackendTurnAsync(backend!, modelMessage, profile, sw, linked.Token).ConfigureAwait(false);
+                    var (backend, failure) = await EnsureBackendAsync(settings, profile, sw, linked.Token).ConfigureAwait(false);
+                    result = failure ?? await RunBackendTurnAsync(backend!, modelMessage, profile, sw, linked.Token).ConfigureAwait(false);
+                }
             }
             catch (OperationCanceledException) when (linked.IsCancellationRequested)
             {

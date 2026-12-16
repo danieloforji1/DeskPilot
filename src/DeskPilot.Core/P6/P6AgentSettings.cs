@@ -61,9 +61,20 @@ public sealed class P6AgentSettings
     /// <summary>Experimental Teach Mode (tools + WPF window). Off by default.</summary>
     public bool TeachModeEnabled { get; set; }
 
-    /// <summary>Experimental Video Learning scaffold (register/list only — no FFmpeg/Whisper). Off by default.</summary>
+    /// <summary>Experimental Video Learning (local ingest + optional deps). Off by default.</summary>
     public bool VideoLearningEnabled { get; set; }
 
     /// <summary>Experimental measured-only performance summary tools/UI. Off by default.</summary>
     public bool PerformanceUiEnabled { get; set; }
+
+    /// <summary>
+    /// Preferred execution mode: auto | discovery | skill | turbo (default auto).
+    /// </summary>
+    public string ExecutionMode { get; set; } = "auto";
+
+    /// <summary>
+    /// When true (default), Turbo / Auto→Turbo may run a matched verified skill locally without an LLM turn
+    /// if required inputs were extracted. SafetyGuard and mutation gates still apply.
+    /// </summary>
+    public bool AutoExecuteRoutedSkills { get; set; } = true;
 }

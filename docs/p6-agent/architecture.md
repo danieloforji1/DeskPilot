@@ -8,11 +8,14 @@ AgentSession.SendAsync
     │  (if p6Agent.enabled)
     ├─ P6AgentRuntime.PrepareTurnAsync
     │     ├─ MutationGate.BeginTask (clear prior approvals)
+    │     ├─ ModeSelector (Auto/Discovery/Skill/Turbo) + TaskRouter
     │     ├─ ExperienceRecorder.BeginTask (mode/skill context)
-    │     ├─ TaskRouter hint (high-confidence → prefer skill_run)
     │     └─ MemoryRetriever → compact prompt prefix
     │
-    ├─ Backend turn (system prompt ± vault AGENT_SYSTEM_PROMPT overlay)
+    ├─ Optional Turbo auto-execute (verified skill, inputs ready, no LLM turn)
+    │     └─ SkillRunner via ObservedToolHost stack
+    │
+    ├─ Else backend turn (system prompt ± vault AGENT_SYSTEM_PROMPT overlay)
     │     └─ ObservedToolHost
     │           └─ Composite
     │                 ├─ RecordingToolHost → P6MutationGate → Computer/Vault (+ SafetyGuard)
@@ -25,8 +28,8 @@ AgentSession.SendAsync
           └─ OutcomeClassifier → SqliteMemoryStore (FTS)
 ```
 
-Teach Mode UI (`TeachModeWindow`) shares the same `TeachSession` instance as the tool host.
-Video/Performance are scaffolds behind feature flags — see [learning.md](./learning.md).
+UI: main-window mode combo + `P6HubWindow` (Skills/Teach/Memory/Performance/Video).
+See [learning.md](./learning.md) and [status-matrix.md](./status-matrix.md).
 
 
 ## Skill Registry

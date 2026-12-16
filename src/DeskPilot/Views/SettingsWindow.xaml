@@ -652,8 +652,13 @@
                             <CheckBox Content="Record experiences to local memory" IsChecked="{Binding P6RecordExperiences}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
                             <CheckBox Content="Require scoped approval for high-impact mutations" IsChecked="{Binding P6RequireScopedApproval}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
                             <CheckBox Content="Teach Mode (UI + tools)" IsChecked="{Binding P6TeachModeEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
-                            <CheckBox Content="Video Learning scaffold (register only — no download/transcribe)" IsChecked="{Binding P6VideoLearningEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
+                            <CheckBox Content="Video Learning (local ingest + optional FFmpeg/Whisper)" IsChecked="{Binding P6VideoLearningEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
                             <CheckBox Content="Performance summary (measured samples only)" IsChecked="{Binding P6PerformanceUiEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
+                            <TextBlock Text="Execution mode" Style="{StaticResource FieldLabel}" />
+                            <ComboBox ItemsSource="{x:Static vm:SettingsViewModel.P6ExecutionModeChoices}" SelectedItem="{Binding P6ExecutionMode}"
+                                      HorizontalAlignment="Left" MinWidth="200" AutomationProperties.Name="P6 execution mode" />
+                            <TextBlock Style="{StaticResource Hint}" Text="auto chooses Discovery / Skill / Turbo from routing. turbo only runs verified skills." />
+                            <CheckBox Content="Auto-execute verified Turbo matches without an LLM turn" IsChecked="{Binding P6AutoExecuteRoutedSkills}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
                         </StackPanel>
                     </Border>
 

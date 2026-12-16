@@ -404,10 +404,25 @@
                     </StackPanel>
                 </Border>
 
-                <Button Grid.Column="7" Margin="8,0,0,0" Style="{StaticResource IconButton}" Content="&#xE7C3;"
-                        Command="{Binding OpenTeachModeCommand}"
-                        Visibility="{Binding ShowTeachMode, Converter={StaticResource BoolToVis}}"
-                        ToolTip="Teach Mode" AutomationProperties.Name="Teach Mode" />
+                <StackPanel Grid.Column="7" Orientation="Horizontal" Margin="8,0,0,0" VerticalAlignment="Center"
+                            Visibility="{Binding ShowP6Hub, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="Mode" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}"
+                               VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <ComboBox Width="100" ItemsSource="{Binding P6ExecutionModes}" SelectedItem="{Binding P6ExecutionMode}"
+                              ToolTip="P6 execution mode: Auto / Discovery / Skill / Turbo"
+                              AutomationProperties.Name="P6 execution mode" />
+                    <TextBlock Text="{Binding P6ModeLabel}" FontSize="11" Foreground="{DynamicResource SubtleTextBrush}"
+                               VerticalAlignment="Center" Margin="8,0,0,0" MaxWidth="160" TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding P6ModeLabel}" />
+                    <Button Margin="8,0,0,0" Style="{StaticResource IconButton}" Content="&#xE8FD;"
+                            Command="{Binding OpenP6HubCommand}"
+                            ToolTip="P6 Intelligence (Skills, Teach, Memory, Performance, Video)"
+                            AutomationProperties.Name="P6 Intelligence" />
+                    <Button Margin="4,0,0,0" Style="{StaticResource IconButton}" Content="&#xE7C3;"
+                            Command="{Binding OpenTeachModeCommand}"
+                            Visibility="{Binding ShowTeachMode, Converter={StaticResource BoolToVis}}"
+                            ToolTip="Teach Mode" AutomationProperties.Name="Teach Mode" />
+                </StackPanel>
 
                 <Button Grid.Column="8" Margin="8,0,0,0" Style="{StaticResource IconButton}" Content="&#xE713;"
                         Command="{Binding OpenSettingsCommand}"

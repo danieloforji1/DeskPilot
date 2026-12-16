@@ -73,6 +73,7 @@ public sealed class MainViewModel : ObservableModel, IDisposable
         RefreshModelsCommand = new AsyncActionCommand(RefreshModelsAsync, () => !IsRefreshingModels);
         OpenSettingsCommand = new ActionCommand(() => SettingsRequested?.Invoke());
         OpenTeachModeCommand = new ActionCommand(() => TeachModeRequested?.Invoke(), () => ShowTeachMode);
+        OpenP6HubCommand = new ActionCommand(() => P6HubRequested?.Invoke(), () => ShowP6Hub);
         OpenImageCommand = new ActionCommand(p => { if (p is ToolStepItem { HasImage: true } step) ImageRequested?.Invoke(step); });
         UseExampleCommand = new ActionCommand(p =>
         {
@@ -113,6 +114,7 @@ public sealed class MainViewModel : ObservableModel, IDisposable
     public AsyncActionCommand RefreshModelsCommand { get; }
     public ICommand OpenSettingsCommand { get; }
     public ActionCommand OpenTeachModeCommand { get; }
+    public ActionCommand OpenP6HubCommand { get; }
     public ICommand OpenImageCommand { get; }
     public ICommand UseExampleCommand { get; }
     public AsyncActionCommand StopCommand { get; }
@@ -123,6 +125,7 @@ public sealed class MainViewModel : ObservableModel, IDisposable
     public event Action? TurnEnded;
     public event Action? SettingsRequested;
     public event Action? TeachModeRequested;
+    public event Action? P6HubRequested;
     public event Action<ToolStepItem>? ImageRequested;
     public event Action<string>? CopyRequested;
     public event Action? FocusInputRequested;
@@ -130,6 +133,49 @@ public sealed class MainViewModel : ObservableModel, IDisposable
     /// <summary>True when P6 + Teach Mode flags are on (toolbar button).</summary>
     public bool ShowTeachMode =>
         Store.Current.P6Agent?.Enabled == true && Store.Current.P6Agent?.TeachModeEnabled == true;
+
+    /// <summary>True when P6 agent mode is enabled (hub + mode selector).</summary>
+    public bool ShowP6Hub => Store.Current.P6Agent?.Enabled == true;
+
+    public static IReadOnlyList<string> P6ExecutionModes { get; } = new[] { "auto", "discovery", "skill", "turbo" };
+
+    public string P6ExecutionMode
+    {
+        get => string.IsNullOrWhiteSpace(Store.Current.P6Agent?.ExecutionMode)
+            ? "auto"
+            : Store.Current.P6Agent!.ExecutionMode;
+        set
+        {
+            var next = string.IsNullOrWhiteSpace(value) ? "auto" : value.Trim().ToLowerInvariant();
+            try
+            {
+                Store.Update(s =>
+                {
+                    s.P6Agent ??= new P6AgentSettings();
+                    s.P6Agent.ExecutionMode = next;
+                });
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Conversation.AddStatus($"Could not save execution mode: {ex.Message}", StatusLevel.Error);
+                return;
+            }
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(P6ModeLabel));
+            _ = ReloadSessionAsync();
+        }
+    }
+
+    public string P6ModeLabel
+    {
+        get
+        {
+            if (!ShowP6Hub) return "";
+            if (Session is Core.Agent.AgentSession agent && agent.P6.LastModeDecision is { } d)
+                return $"{Core.P6.Skills.AgentExecutionModeFormat.Display(d.Preferred)}→{Core.P6.Skills.AgentExecutionModeFormat.Display(d.Effective)}";
+            return "mode:" + P6ExecutionMode;
+        }
+    }
 
     // ---------------------------------------------------------------- top bar
 
@@ -479,7 +525,11 @@ public sealed class MainViewModel : ObservableModel, IDisposable
         // Re-push the model text: replacing the combo's items can blank its text box.
         OnPropertyChanged(nameof(ModelText));
         OnPropertyChanged(nameof(ShowTeachMode));
+        OnPropertyChanged(nameof(ShowP6Hub));
+        OnPropertyChanged(nameof(P6ExecutionMode));
+        OnPropertyChanged(nameof(P6ModeLabel));
         OpenTeachModeCommand.RaiseCanExecuteChanged();
+        OpenP6HubCommand.RaiseCanExecuteChanged();
         UpdateStatusBar();
     }
 
@@ -588,7 +638,10 @@ public sealed class MainViewModel : ObservableModel, IDisposable
         if (_disposed) return;
         _ui.Post(() =>
         {
-            if (!_disposed) Conversation.Apply(e);
+            if (_disposed) return;
+            Conversation.Apply(e);
+            if (e is StatusEvent or TurnCompletedEvent)
+                OnPropertyChanged(nameof(P6ModeLabel));
         });
     }
 
@@ -597,7 +650,9 @@ public sealed class MainViewModel : ObservableModel, IDisposable
         if (_disposed) return;
         _ui.Post(() =>
         {
-            if (!_disposed) State = state;
+            if (_disposed) return;
+            State = state;
+            OnPropertyChanged(nameof(P6ModeLabel));
         });
     }
 

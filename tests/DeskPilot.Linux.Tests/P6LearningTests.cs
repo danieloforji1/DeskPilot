@@ -102,7 +102,7 @@ public class P6LearningTests
         Assert.Throws<InvalidOperationException>(() => scaffold.Register("demo", authorizedByUser: false));
         var job = scaffold.Register("demo tutorial", authorizedByUser: true, provenanceNotes: "local only");
         Assert.Equal(nameof(VideoLearningScaffold.Stage.AwaitingMedia), job.Stage);
-        Assert.Contains(job.Notes, n => n.Contains("Scaffold only", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(job.Notes, n => n.Contains("No remote download", StringComparison.OrdinalIgnoreCase) || n.Contains("Modular pipeline", StringComparison.OrdinalIgnoreCase));
         Assert.Single(scaffold.List());
     }
 

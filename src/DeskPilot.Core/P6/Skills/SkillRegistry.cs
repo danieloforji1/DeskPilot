@@ -108,7 +108,7 @@ public sealed class SkillRegistry
 
     public void SeedBuiltInsIfMissing()
     {
-        foreach (var skill in BuiltInSkills.All)
+        foreach (var skill in BuiltInSkills.All.Concat(P6StagingSkills.All))
         {
             if (Get(skill.SkillId) == null)
                 Upsert(Clone(skill));

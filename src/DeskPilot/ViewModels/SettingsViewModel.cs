@@ -757,6 +757,20 @@ public sealed class SettingsViewModel : SettingsBindableBase, IDisposable
         set => Through(Settings.P6Agent.PerformanceUiEnabled, value, v => Settings.P6Agent.PerformanceUiEnabled = v);
     }
 
+    public static IReadOnlyList<string> P6ExecutionModeChoices { get; } = new[] { "auto", "discovery", "skill", "turbo" };
+
+    public string P6ExecutionMode
+    {
+        get => string.IsNullOrWhiteSpace(Settings.P6Agent.ExecutionMode) ? "auto" : Settings.P6Agent.ExecutionMode;
+        set => Through(Settings.P6Agent.ExecutionMode, value ?? "auto", v => Settings.P6Agent.ExecutionMode = v);
+    }
+
+    public bool P6AutoExecuteRoutedSkills
+    {
+        get => Settings.P6Agent.AutoExecuteRoutedSkills;
+        set => Through(Settings.P6Agent.AutoExecuteRoutedSkills, value, v => Settings.P6Agent.AutoExecuteRoutedSkills = v);
+    }
+
     public bool P6RecordExperiences
     {
         get => Settings.P6Agent.RecordExperiences;

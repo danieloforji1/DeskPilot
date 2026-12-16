@@ -75,8 +75,14 @@ public sealed class LearningToolHost : IToolHost
         if (p6.VideoLearningEnabled)
         {
             tools.Add(ToolSpec.Create("video_register",
-                "Register an authorized video-learning job (scaffold only — no download/transcribe in this build).",
+                "Register an authorized video-learning job. Prefer local_path; remote URLs are not downloaded.",
                 """{"type":"object","properties":{"title":{"type":"string"},"source_uri":{"type":"string"},"local_path":{"type":"string"},"provenance_notes":{"type":"string"},"authorized":{"type":"boolean"}},"required":["title","authorized"]}"""));
+            tools.Add(ToolSpec.Create("video_ingest",
+                "Ingest a local recording into an existing video job (hashes media; no download).",
+                """{"type":"object","properties":{"job_id":{"type":"string"},"local_path":{"type":"string"}},"required":["job_id","local_path"]}"""));
+            tools.Add(ToolSpec.Create("video_run_pipeline",
+                "Run modular pipeline stages (optional FFmpeg/Whisper probed; skips if missing). Emits candidate skill stub for human review — never auto-verifies.",
+                """{"type":"object","properties":{"job_id":{"type":"string"},"register_candidate":{"type":"boolean"}},"required":["job_id"]}"""));
             tools.Add(ToolSpec.Create("video_list", "List video-learning jobs.", """{"type":"object","properties":{}}"""));
         }
 
@@ -109,6 +115,8 @@ public sealed class LearningToolHost : IToolHost
                 "teach_finish" => TeachFinish(arguments, p6),
                 "teach_cancel" => TeachOp(p6, t => t.Cancel(), "cancelled"),
                 "video_register" => VideoRegister(arguments, p6),
+                "video_ingest" => VideoIngest(arguments, p6),
+                "video_run_pipeline" => VideoPipeline(arguments, p6),
                 "video_list" => VideoList(p6),
                 "performance_summary" => PerfSummary(arguments, p6),
                 _ => ToolResult.Error($"Unknown learning tool '{name}'."),
@@ -281,7 +289,38 @@ public sealed class LearningToolHost : IToolHost
             ReadString(args, "source_uri"),
             ReadString(args, "local_path"),
             ReadString(args, "provenance_notes"));
-        return ToolResult.Ok($"video job {job.JobId} registered at stage={job.Stage} (scaffold only).");
+        var deps = job.OptionalDeps;
+        return ToolResult.Ok(
+            $"video job {job.JobId} registered at stage={job.Stage}; ffmpeg={(deps?.Ffmpeg == true ? "yes" : "no")} whisper={(deps?.Whisper == true ? "yes" : "no")}.");
+    }
+
+    private ToolResult VideoIngest(JsonElement args, P6AgentSettings p6)
+    {
+        if (!p6.VideoLearningEnabled) return ToolResult.Error("Video Learning is disabled.");
+        var jobId = ReadString(args, "job_id") ?? "";
+        var path = ReadString(args, "local_path") ?? "";
+        var job = _video().IngestLocal(jobId, path);
+        return ToolResult.Ok($"ingested {job.LocalPath} sha256={job.MediaSha256} stage={job.Stage}");
+    }
+
+    private ToolResult VideoPipeline(JsonElement args, P6AgentSettings p6)
+    {
+        if (!p6.VideoLearningEnabled) return ToolResult.Error("Video Learning is disabled.");
+        var jobId = ReadString(args, "job_id") ?? "";
+        var register = !args.TryGetProperty("register_candidate", out _) || ReadBool(args, "register_candidate");
+        SkillRegistry? registry = null;
+        if (register)
+        {
+            registry = _registry();
+        }
+        var job = _video().RunPipeline(jobId, emitCandidateSkill: true, registry: registry);
+        var sb = new StringBuilder();
+        sb.AppendLine($"pipeline complete stage={job.Stage}");
+        if (!string.IsNullOrWhiteSpace(job.CandidateSkillId))
+            sb.AppendLine($"candidate_skill_id={job.CandidateSkillId} (NOT verified)");
+        foreach (var n in job.Notes.TakeLast(5))
+            sb.AppendLine("- " + n);
+        return ToolResult.Ok(sb.ToString().TrimEnd());
     }
 
     private ToolResult VideoList(P6AgentSettings p6)

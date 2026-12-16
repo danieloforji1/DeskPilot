@@ -43,6 +43,7 @@ public partial class MainWindow : Window
         viewModel.TurnEnded += OnTurnEnded;
         viewModel.SettingsRequested += () => OpenSettings();
         viewModel.TeachModeRequested += () => OpenTeachMode();
+        viewModel.P6HubRequested += () => OpenP6Hub();
         viewModel.ImageRequested += OpenImage;
         viewModel.CopyRequested += CopyToClipboard;
         viewModel.FocusInputRequested += FocusInput;
@@ -245,6 +246,30 @@ public partial class MainWindow : Window
         {
             Log.Error("Teach Mode window failed", ex);
             _vm.Conversation.AddStatus($"Teach Mode could not open: {ex.Message}", Core.Abstractions.StatusLevel.Error);
+        }
+    }
+
+    /// <summary>Opens the P6 Intelligence hub (Skills / Teach / Memory / Performance / Video).</summary>
+    public void OpenP6Hub()
+    {
+        if (_vm == null) return;
+        if (_vm.Session is not Core.Agent.AgentSession agent)
+        {
+            _vm.Conversation.AddStatus("P6 Hub requires the full agent session.", Core.Abstractions.StatusLevel.Warning);
+            return;
+        }
+        try
+        {
+            var win = new P6HubWindow(agent, _vm.Store);
+            if (IsVisible) win.Owner = this;
+            else win.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            NativeUi.Prepare(win);
+            win.Show();
+        }
+        catch (Exception ex)
+        {
+            Log.Error("P6 Hub window failed", ex);
+            _vm.Conversation.AddStatus($"P6 Hub could not open: {ex.Message}", Core.Abstractions.StatusLevel.Error);
         }
     }
 
