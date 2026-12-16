@@ -794,10 +794,30 @@ public sealed class SettingsViewModel : SettingsBindableBase, IDisposable
         set => Through(Settings.P6Agent.RecordExperiences, value, v => Settings.P6Agent.RecordExperiences = v);
     }
 
+    public bool P6AutoApproveMutations
+    {
+        get => Settings.P6Agent.AutoApproveMutations;
+        set
+        {
+            if (Through(Settings.P6Agent.AutoApproveMutations, value, v => Settings.P6Agent.AutoApproveMutations = v))
+            {
+                // Keep the legacy JSON flag aligned with the UI source of truth.
+                Settings.P6Agent.RequireScopedApprovalForMutations = !value;
+                Raise(nameof(P6RequireScopedApproval));
+            }
+        }
+    }
+
     public bool P6RequireScopedApproval
     {
-        get => Settings.P6Agent.RequireScopedApprovalForMutations;
-        set => Through(Settings.P6Agent.RequireScopedApprovalForMutations, value, v => Settings.P6Agent.RequireScopedApprovalForMutations = v);
+        get => !Settings.P6Agent.AutoApproveMutations;
+        set => P6AutoApproveMutations = !value;
+    }
+
+    public bool P6AutoCloneVault
+    {
+        get => Settings.P6Agent.AutoCloneVault;
+        set => Through(Settings.P6Agent.AutoCloneVault, value, v => Settings.P6Agent.AutoCloneVault = v);
     }
 
     // ---- Interface ----

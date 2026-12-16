@@ -159,7 +159,15 @@ public class P6MemoryAndRecorderTests
     [Fact]
     public async Task Mutation_gate_blocks_without_confirmation_ui()
     {
-        var settings = new AppSettings { P6Agent = new P6AgentSettings { Enabled = true, RequireScopedApprovalForMutations = true } };
+        var settings = new AppSettings
+        {
+            P6Agent = new P6AgentSettings
+            {
+                Enabled = true,
+                AutoApproveMutations = false,
+                RequireScopedApprovalForMutations = true,
+            },
+        };
         var gate = new P6MutationGate(() => settings, confirmation: null);
         gate.BeginTask("t1");
         using var doc = System.Text.Json.JsonDocument.Parse("""{"x":1,"y":2}""");

@@ -54,7 +54,15 @@ public class P6IntelligenceTests
     [Fact]
     public async Task Mutation_gate_requires_scoped_approval()
     {
-        var settings = new AppSettings { P6Agent = new P6AgentSettings { Enabled = true } };
+        var settings = new AppSettings
+        {
+            P6Agent = new P6AgentSettings
+            {
+                Enabled = true,
+                AutoApproveMutations = false,
+                RequireScopedApprovalForMutations = true,
+            },
+        };
         var gate = new P6MutationGate(() => settings, null);
         using var doc = System.Text.Json.JsonDocument.Parse("""{"text":"delete"}""");
         var verdict = await gate.CheckAsync("type_text", doc.RootElement, "Type", CancellationToken.None);

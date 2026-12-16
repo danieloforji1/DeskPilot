@@ -69,7 +69,8 @@ public sealed class P6MutationGate
     public async Task<SafetyVerdict> CheckAsync(string toolName, JsonElement arguments, string? summary, CancellationToken ct)
     {
         var p6 = _settings().P6Agent ?? new P6AgentSettings();
-        if (!p6.Enabled || !p6.RequireScopedApprovalForMutations)
+        // AutoApproveMutations (Bloqz Pilot default) skips permission waits; SafetyGuard still runs upstream.
+        if (!p6.Enabled || p6.AutoApproveMutations || !p6.RequireScopedApprovalForMutations)
             return SafetyVerdict.Allowed;
 
         if (!IsHighImpact(toolName, arguments))

@@ -15,12 +15,106 @@ public sealed class P6DefaultsTests
         Assert.True(s.P6Agent.PerformanceUiEnabled);
         Assert.True(s.P6Agent.SkillRunnerEnabled);
         Assert.True(s.P6Agent.UseVaultSystemPrompt);
-        Assert.True(s.P6Agent.RequireScopedApprovalForMutations);
+        Assert.True(s.P6Agent.AutoApproveMutations);
+        Assert.True(s.P6Agent.AutoCloneVault);
+        Assert.False(s.P6Agent.RequireScopedApprovalForMutations);
         Assert.False(s.P6Agent.AllowStagingSkillOps);
         Assert.Equal("auto", s.P6Agent.ExecutionMode);
         Assert.True(s.P6Agent.AutoExecuteRoutedSkills);
-        // Global dry-run stays off so general computer-use works; mutations stay gated.
+        // Global dry-run stays off so general computer-use works; SafetyGuard still applies.
         Assert.False(s.Safety.DryRun);
+        Assert.Equal(ConfirmMode.Never, s.Safety.Confirm);
+    }
+
+    [Fact]
+    public async Task AutoApproveMutations_skips_scoped_permission_waits()
+    {
+        var settings = new AppSettings
+        {
+            P6Agent = new P6AgentSettings
+            {
+                Enabled = true,
+                AutoApproveMutations = true,
+                RequireScopedApprovalForMutations = true, // ignored while auto-approve is on
+            },
+        };
+        var gate = new DeskPilot.Core.P6.Safety.P6MutationGate(() => settings, confirmation: null);
+        using var doc = System.Text.Json.JsonDocument.Parse("""{"x":1,"y":2}""");
+        var verdict = await gate.CheckAsync("click", doc.RootElement, "Click", CancellationToken.None);
+        Assert.Equal(DeskPilot.Core.Abstractions.SafetyDecision.Allow, verdict.Decision);
+    }
+
+    [Fact]
+    public async Task Turning_off_AutoApprove_restores_scoped_approval_requirement()
+    {
+        var settings = new AppSettings
+        {
+            P6Agent = new P6AgentSettings
+            {
+                Enabled = true,
+                AutoApproveMutations = false,
+                RequireScopedApprovalForMutations = true,
+            },
+        };
+        var gate = new DeskPilot.Core.P6.Safety.P6MutationGate(() => settings, confirmation: null);
+        using var doc = System.Text.Json.JsonDocument.Parse("""{"x":1,"y":2}""");
+        var verdict = await gate.CheckAsync("click", doc.RootElement, "Click", CancellationToken.None);
+        Assert.Equal(DeskPilot.Core.Abstractions.SafetyDecision.Deny, verdict.Decision);
+        Assert.Contains("BLOCKED", verdict.Reason);
+    }
+
+    [Fact]
+    public void Vault_bootstrap_writes_minimal_seed()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "p6-seed-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            Assert.True(P6VaultBootstrap.TryWriteMinimalSeed(root, out var detail), detail);
+            Assert.True(P6VaultLocator.LooksLikeP6Vault(root));
+            Assert.Contains("minimal", detail, StringComparison.OrdinalIgnoreCase);
+        }
+        finally
+        {
+            try { Directory.Delete(root, recursive: true); } catch (IOException) { }
+        }
+    }
+
+    [Fact]
+    public void Vault_bootstrap_ensure_uses_seed_when_clone_disabled_path_missing()
+    {
+        var temp = Path.Combine(Path.GetTempPath(), "deskpilot-test-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(temp);
+        AppPaths.OverrideRoot(temp);
+        try
+        {
+            var settings = new AppSettings
+            {
+                P6Agent = new P6AgentSettings
+                {
+                    Enabled = true,
+                    VaultPath = "",
+                    AutoCloneVault = true,
+                },
+            };
+            var envKeys = P6VaultLocator.VaultEnvKeys.ToDictionary(k => k, Environment.GetEnvironmentVariable);
+            foreach (var k in envKeys.Keys) Environment.SetEnvironmentVariable(k, null);
+            try
+            {
+                // Discovers /agent/repos/p6-agent-vault when present, else clones/seeds under LocalRoot.
+                Assert.True(P6VaultBootstrap.TryEnsure(settings, out var root, out var detail), detail);
+                Assert.True(P6VaultLocator.LooksLikeP6Vault(root));
+                Assert.False(string.IsNullOrWhiteSpace(settings.P6Agent.VaultPath));
+            }
+            finally
+            {
+                foreach (var (k, v) in envKeys) Environment.SetEnvironmentVariable(k, v);
+            }
+        }
+        finally
+        {
+            AppPaths.OverrideRoot(null);
+            try { Directory.Delete(temp, recursive: true); } catch (IOException) { }
+        }
     }
 
     [Fact]

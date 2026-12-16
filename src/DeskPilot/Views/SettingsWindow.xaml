@@ -421,21 +421,27 @@
                 <StackPanel Visibility="{Binding SelectedSectionKey, Converter={StaticResource EqVis}, ConverterParameter=p6}">
                     <TextBlock Text="P6 agent" Style="{DynamicResource SectionHeader}" />
                     <TextBlock Style="{StaticResource Intro}"
-                               Text="Bloqz Pilot's Primavera P6 / Excel specialist mode. On by default with staging-safe mutation gates: SafetyGuard, scoped approval, and the emergency stop remain required for high-impact edits. Staging / untested skill ops stay off until you turn them on." />
+                               Text="Bloqz Pilot's Primavera P6 / Excel specialist mode. On by default. SafetyGuard, stop hotkey, and failsafe corner always apply. Staging / untested skill ops stay off until you turn them on." />
 
                     <CheckBox Content="Enable P6 agent mode" IsChecked="{Binding P6AgentEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,12,0,0" />
+
+                    <CheckBox Content="Act without asking (auto-approve high-impact mutations)" IsChecked="{Binding P6AutoApproveMutations}" Style="{DynamicResource ToggleSwitch}" Margin="0,16,0,0" />
+                    <TextBlock Style="{StaticResource WarningLine}"
+                               Text="When on, Bloqz Pilot will not pause for scoped mutation approval prompts. Mistakes can change P6/Excel data. Turn this off to require approval before high-impact edits. SafetyGuard and emergency stop still work." />
 
                     <TextBlock Text="P6 vault path" Style="{StaticResource FieldLabel}" />
                     <TextBox Text="{Binding P6VaultPath, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="P6 vault path" />
                     <TextBlock Text="{Binding P6VaultStatus}" Style="{StaticResource Hint}" />
+                    <CheckBox Content="Auto-clone / seed Bloqz vault when missing" IsChecked="{Binding P6AutoCloneVault}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
                     <TextBlock Style="{StaticResource Hint}"
-                               Text="Leave empty to auto-discover: env BLOQZ_P6_VAULT / P6_AGENT_VAULT, sibling folder p6-agent-vault, ~/vaults/p6-agent-vault, or the Notes vault if it looks like a P6 vault." />
+                               Text="Default knowledge: https://github.com/danieloforji1/p6-agent-vault. Discovery order: this path → Notes vault → env BLOQZ_P6_VAULT / P6_AGENT_VAULT → sibling folders → git clone or minimal seed under LocalAppData. Runtime skills still work if the vault is missing." />
 
                     <CheckBox Content="Skill Runner tools (skill_list / plan / route / run)" IsChecked="{Binding P6SkillRunnerEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,16,0,0" />
                     <CheckBox Content="Allow staging / untested desktop skill ops" IsChecked="{Binding P6AllowStagingSkillOps}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
                     <TextBlock Style="{StaticResource Hint}" Text="Keep off for production. Candidate P6/Excel skills need this only when you intentionally test them." />
                     <CheckBox Content="Record experiences to local memory" IsChecked="{Binding P6RecordExperiences}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
                     <CheckBox Content="Require scoped approval for high-impact mutations" IsChecked="{Binding P6RequireScopedApproval}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
+                    <TextBlock Style="{StaticResource Hint}" Text="Opposite of Act without asking. Turn on to pause for permission on high-impact edits." />
                     <CheckBox Content="Teach Mode (UI + tools)" IsChecked="{Binding P6TeachModeEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
                     <CheckBox Content="Video Learning (local ingest + optional FFmpeg/Whisper)" IsChecked="{Binding P6VideoLearningEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
                     <CheckBox Content="Performance summary (measured samples only)" IsChecked="{Binding P6PerformanceUiEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />

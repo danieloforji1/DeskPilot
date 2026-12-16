@@ -107,6 +107,16 @@ public partial class App : Application
                 _viewModel.Conversation.AddStatus(_store.LoadError, StatusLevel.Warning);
             }
 
+            if (_store.EnsureP6Vault(out var vaultDetail))
+                Log.Info(vaultDetail);
+            else if (_store.Current.P6Agent?.Enabled == true)
+            {
+                Log.Warn(vaultDetail);
+                _viewModel.Conversation.AddStatus(
+                    "P6 vault not ready: " + vaultDetail + " Runtime skills still work; set Settings → P6 agent → vault path or BLOQZ_P6_VAULT.",
+                    StatusLevel.Warning);
+            }
+
             if (!startMinimized) ShowMainWindow();
 
             if (!_store.Current.FirstRunCompleted) await RunFirstRunAsync(detector);

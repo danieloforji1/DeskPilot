@@ -392,13 +392,17 @@
                 <StackPanel IsVisible="{Binding SelectedSectionKey, Converter={x:Static vm:SettingsEqualsConverter.Instance}, ConverterParameter=p6}">
                     <TextBlock Text="P6 agent" Classes="section-header" />
                     <TextBlock Classes="intro"
-                               Text="Bloqz Pilot's Primavera P6 / Excel specialist mode. On by default with staging-safe mutation gates. SafetyGuard, scoped approval, and the emergency stop remain required for high-impact edits." />
+                               Text="Bloqz Pilot's Primavera P6 / Excel specialist mode. On by default. SafetyGuard, stop hotkey, and failsafe corner always apply." />
                     <CheckBox Content="Enable P6 agent mode" IsChecked="{Binding P6AgentEnabled}" Classes="option" Margin="0,12,0,0" />
+                    <CheckBox Content="Act without asking (auto-approve high-impact mutations)" IsChecked="{Binding P6AutoApproveMutations}" Classes="option" Margin="0,12,0,0" />
+                    <TextBlock Classes="warning"
+                               Text="When on, Bloqz Pilot will not pause for scoped mutation approval. Mistakes can change P6/Excel data. Turn off to require approval. SafetyGuard and emergency stop still work." />
                     <TextBlock Text="P6 vault path" Classes="field-label" />
                     <TextBox Text="{Binding P6VaultPath}" AutomationProperties.Name="P6 vault path" />
                     <TextBlock Text="{Binding P6VaultStatus}" Classes="hint" />
+                    <CheckBox Content="Auto-clone / seed Bloqz vault when missing" IsChecked="{Binding P6AutoCloneVault}" Classes="option" />
                     <TextBlock Classes="hint"
-                               Text="Leave empty to auto-discover: env BLOQZ_P6_VAULT / P6_AGENT_VAULT, sibling folder p6-agent-vault, or ~/vaults/p6-agent-vault." />
+                               Text="Default: https://github.com/danieloforji1/p6-agent-vault via path, env BLOQZ_P6_VAULT, sibling folders, then git clone or minimal seed. Runtime skills still work without a full vault." />
                     <CheckBox Content="Skill Runner tools" IsChecked="{Binding P6SkillRunnerEnabled}" Classes="option" Margin="0,16,0,0" />
                     <CheckBox Content="Allow staging / untested desktop skill ops" IsChecked="{Binding P6AllowStagingSkillOps}" Classes="option" />
                     <CheckBox Content="Record experiences to local memory" IsChecked="{Binding P6RecordExperiences}" Classes="option" />

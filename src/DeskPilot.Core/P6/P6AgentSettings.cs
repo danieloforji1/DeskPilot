@@ -1,10 +1,10 @@
 namespace DeskPilot.Core.Settings;
 
 /// <summary>
-/// Primavera P6 / Excel specialist mode for Bloqz Pilot. On by default with staging-safe
-/// mutation gates: SafetyGuard, scoped approval, and <see cref="AllowStagingSkillOps"/> remain
-/// required for high-impact edits. Point <see cref="VaultPath"/> (or env BLOQZ_P6_VAULT) at a
-/// p6-agent-vault clone when auto-discovery does not find one.
+/// Primavera P6 / Excel specialist mode for Bloqz Pilot. On by default.
+/// <see cref="AutoApproveMutations"/> skips scoped permission waits (SafetyGuard / stop remain).
+/// Staging skill ops stay off until explicitly enabled. Vault path auto-discovers or clones
+/// https://github.com/danieloforji1/p6-agent-vault when missing.
 /// </summary>
 public sealed class P6AgentSettings
 {
@@ -14,9 +14,15 @@ public sealed class P6AgentSettings
     /// <summary>
     /// Path to a p6-agent-vault clone (directory containing INDEX.md / AGENT_SYSTEM_PROMPT.md).
     /// Empty = try vault.path, then env BLOQZ_P6_VAULT / P6_AGENT_VAULT / DESKPILOT_P6_VAULT,
-    /// then common sibling/home clone locations.
+    /// then common sibling/home clone locations, then auto-clone/seed under LocalAppData.
     /// </summary>
     public string VaultPath { get; set; } = "";
+
+    /// <summary>
+    /// When true (default), shallow-clone or seed the Bloqz p6-agent-vault if no local path is found.
+    /// Vault knowledge is helpful but optional once runtime skills are seeded; this avoids a blocked first run.
+    /// </summary>
+    public bool AutoCloneVault { get; set; } = true;
 
     /// <summary>When true, load AGENT_SYSTEM_PROMPT.md from the vault into the system prompt overlay.</summary>
     public bool UseVaultSystemPrompt { get; set; } = true;
@@ -27,8 +33,19 @@ public sealed class P6AgentSettings
     /// <summary>Record session/tool events into the local memory store.</summary>
     public bool RecordExperiences { get; set; } = true;
 
-    /// <summary>Require scoped user approval for high-impact P6/Excel mutation tools.</summary>
-    public bool RequireScopedApprovalForMutations { get; set; } = true;
+    /// <summary>
+    /// When true (Bloqz Pilot default), skip scoped mutation approval prompts so the agent runs
+    /// continuously. SafetyGuard, dry-run, stop hotkey, and failsafe corner still apply.
+    /// Turn off to restore per-mutation permission waits.
+    /// </summary>
+    public bool AutoApproveMutations { get; set; } = true;
+
+    /// <summary>
+    /// When <see cref="AutoApproveMutations"/> is false, require scoped user approval for
+    /// high-impact P6/Excel mutation tools. Ignored while auto-approve is on.
+    /// Default false because Bloqz Pilot defaults to auto-approve.
+    /// </summary>
+    public bool RequireScopedApprovalForMutations { get; set; }
 
     /// <summary>Max memory hits injected into the turn context.</summary>
     public int MaxMemoryHits { get; set; } = 5;

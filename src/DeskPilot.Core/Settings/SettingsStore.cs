@@ -65,6 +65,42 @@ public sealed class SettingsStore
         Save(copy);
     }
 
+    /// <summary>
+    /// Discover or clone/seed the Bloqz p6-agent-vault when P6 is enabled and no path is set.
+    /// Persists settings when a path is filled. Safe to call at app startup.
+    /// </summary>
+    public bool EnsureP6Vault(out string detail)
+    {
+        detail = "";
+        var copy = CloneCurrent();
+        copy.P6Agent ??= new P6AgentSettings();
+        if (!copy.P6Agent.Enabled)
+        {
+            detail = "P6 agent is disabled.";
+            return false;
+        }
+
+        var beforePath = Current.P6Agent?.VaultPath ?? "";
+        var beforeVault = Current.Vault?.Path ?? "";
+        P6VaultLocator.TryApplyDiscoveredDefaults(copy);
+
+        if (!P6VaultLocator.TryResolve(copy, out var root, out _))
+        {
+            if (!P6VaultBootstrap.TryEnsure(copy, out root, out detail))
+            {
+                if (string.IsNullOrWhiteSpace(detail))
+                    detail = "No p6-agent-vault available.";
+                return false;
+            }
+        }
+
+        detail = "Vault: " + root;
+        if (!string.Equals(beforePath, copy.P6Agent.VaultPath, StringComparison.OrdinalIgnoreCase)
+            || !string.Equals(beforeVault, copy.Vault?.Path, StringComparison.OrdinalIgnoreCase))
+            Save(copy);
+        return true;
+    }
+
     public static AppSettings Clone(AppSettings s) =>
         JsonSerializer.Deserialize<AppSettings>(JsonSerializer.Serialize(s, JsonOptions), JsonOptions)!;
 

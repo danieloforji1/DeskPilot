@@ -4,10 +4,11 @@ Primavera P6 Professional / Excel specialist mode that uses a
 [p6-agent-vault](https://github.com/danieloforji1/p6-agent-vault) clone as the
 knowledge substrate and a local SQLite memory database for experiential learning.
 
-**Default:** **on** in Bloqz Pilot, with staging-safe mutation gates
-(`allowStagingSkillOps: false`, scoped approval required). SafetyGuard, confirmation,
-and emergency stop stay active. Turn the master switch off in Settings → **P6 agent**
-if you want plain computer-use only.
+**Default:** **on** in Bloqz Pilot. `autoApproveMutations` is **on** (Act without asking —
+no scoped permission waits). Staging skill ops stay **off**. SafetyGuard, stop hotkey,
+and failsafe corner stay active. Turn Act without asking off (or enable scoped approval)
+in Settings → **P6 agent** to restore permission waits. Turn the master switch off for
+plain computer-use only.
 
 ## Quick start (Windows)
 
@@ -43,6 +44,8 @@ See **[status-matrix.md](./status-matrix.md)** for implemented / untested / prop
 | Flag | Default | Purpose |
 |------|---------|---------|
 | `enabled` | **true** | Master switch |
+| `autoApproveMutations` | **true** | Act without asking — skip scoped mutation prompts |
+| `autoCloneVault` | **true** | Clone/seed Bloqz vault when local path missing |
 | `executionMode` | `auto` | `auto` \| `discovery` \| `skill` \| `turbo` |
 | `autoExecuteRoutedSkills` | true | Turbo may run verified skills without an LLM turn |
 | `skillRunnerEnabled` | true | `skill_*` tools |
@@ -50,10 +53,11 @@ See **[status-matrix.md](./status-matrix.md)** for implemented / untested / prop
 | `teachModeEnabled` | **true** | Teach UI/tools |
 | `videoLearningEnabled` | **true** | Video ingest/pipeline |
 | `performanceUiEnabled` | **true** | Measured performance panel |
-| `requireScopedApprovalForMutations` | **true** | High-impact edits need approval |
+| `requireScopedApprovalForMutations` | false when auto-approve on | High-impact edits need approval when auto-approve is off |
 | `allowStagingSkillOps` | **false** | Allow `untested_desktop` ops in `skill_run` |
 
-Vault path: Settings → P6 agent, or env `BLOQZ_P6_VAULT` / `P6_AGENT_VAULT` / `DESKPILOT_P6_VAULT`.
+Vault: Settings → P6 agent, env `BLOQZ_P6_VAULT` / `P6_AGENT_VAULT`, or auto-clone of
+https://github.com/danieloforji1/p6-agent-vault. Runtime skills work without a full vault.
 
 ## Tests
 

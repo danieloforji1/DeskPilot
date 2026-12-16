@@ -65,7 +65,9 @@ internal static class SessionConfig
         Add(p6.UseVaultSystemPrompt);
         Add(p6.RetrieveMemoryBeforeTask);
         Add(p6.RecordExperiences);
+        Add(p6.AutoApproveMutations);
         Add(p6.RequireScopedApprovalForMutations);
+        Add(p6.AutoCloneVault);
         Add(p6.MaxMemoryHits);
         Add(p6.MemoryDbPath?.Trim());
         Add(p6.DefaultApplication);

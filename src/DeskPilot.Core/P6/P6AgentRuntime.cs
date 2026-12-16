@@ -323,7 +323,11 @@ public sealed class P6AgentRuntime : IAsyncDisposable
     public IToolHost WrapTools(IToolHost desktopTools)
     {
         IToolHost execution = new P6MutationGateToolHost(desktopTools, MutationGate,
-            () => IsEnabled && (_settings().P6Agent?.RequireScopedApprovalForMutations ?? true));
+            () =>
+            {
+                var p6 = _settings().P6Agent ?? new P6AgentSettings();
+                return IsEnabled && !p6.AutoApproveMutations && p6.RequireScopedApprovalForMutations;
+            });
         execution = new RecordingToolHost(
             execution,
             () => Recorder,

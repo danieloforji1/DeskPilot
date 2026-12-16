@@ -25,38 +25,38 @@ Output: `bin\publish\` (see project `PublishDir`).
 ## First run (P6 ready by default)
 
 1. Copy the published exe (or run from `bin\Release\net10.0-windows\`).
-2. First launch creates `%AppData%\DeskPilot\settings.json` with **P6 agent already enabled**:
+2. First launch creates `%AppData%\DeskPilot\settings.json` with P6 **on**:
    - `p6Agent.enabled`, Teach / Video / Performance, Skill Runner, vault overlay, `executionMode: auto`
-   - **Staging-safe:** `allowStagingSkillOps: false`, `requireScopedApprovalForMutations: true`
-   - SafetyGuard, confirmation gates, stop hotkey / failsafe corner are unchanged
-3. Point Bloqz Pilot at a vault (only if auto-discovery misses it):
-
-```bat
-git clone https://github.com/danieloforji1/p6-agent-vault C:\vaults\p6-agent-vault
-```
-
-**Vault discovery order** (first hit wins):
-
-1. `p6Agent.vaultPath` in Settings → **P6 agent**
-2. Notes `vault.path` if that folder looks like a P6 vault
-3. Env: `BLOQZ_P6_VAULT`, `P6_AGENT_VAULT`, or `DESKPILOT_P6_VAULT`
-4. Sibling / common folders: `p6-agent-vault` next to the exe or cwd, `~\vaults\p6-agent-vault`, `~\p6-agent-vault`, `C:\vaults\p6-agent-vault`
+   - **`autoApproveMutations: true`** — Act without asking (no scoped permission waits). SafetyGuard, stop hotkey, and failsafe corner still apply. Turn off in Settings → **P6 agent** to require approvals again.
+   - **Staging-safe:** `allowStagingSkillOps: false`
+3. Vault knowledge defaults to [p6-agent-vault](https://github.com/danieloforji1/p6-agent-vault):
+   - Discover local path / env / sibling folders
+   - Else **auto-clone** (or write a minimal seed) under `%LocalAppData%\DeskPilot\p6-agent-vault` when `autoCloneVault` is on
+   - Runtime skills still work if the vault is missing; knowledge overlay is optional once skills are seeded
 
 ### What you still need
 
 | Need | Why |
 |------|-----|
 | Model provider ready | Claude Code login (`claude auth login`) **or** an API key in Models & providers |
-| Vault path (if not discovered) | Knowledge overlay + P6 prompts |
 | Primavera P6 / Excel open when relevant | Desktop automation needs the real UI |
-| Optional: turn on Dry run | Settings → Safety — useful for first live mutations |
+| Optional: turn off Act without asking | Settings → P6 agent — restores scoped mutation prompts |
+| Optional: Dry run | Settings → Safety — useful for cautious first live runs |
 | Optional: `allowStagingSkillOps` | Only when intentionally testing candidate P6 skills |
+
+### Vault discovery / install order
+
+1. `p6Agent.vaultPath` (Settings → **P6 agent**)
+2. Notes `vault.path` if that folder looks like a P6 vault
+3. Env: `BLOQZ_P6_VAULT`, `P6_AGENT_VAULT`, or `DESKPILOT_P6_VAULT`
+4. Sibling / common folders (`p6-agent-vault` next to the exe/cwd, `~\vaults\p6-agent-vault`, …)
+5. Auto-clone `https://github.com/danieloforji1/p6-agent-vault` → `%LocalAppData%\DeskPilot\p6-agent-vault` (or minimal offline seed if git is unavailable)
 
 ### UI
 
 | Control | Where |
 |---------|--------|
-| P6 toggles / vault path | Settings → **P6 agent** (always visible; not under Advanced) |
+| Act without asking / vault / P6 toggles | Settings → **P6 agent** |
 | Mode combo (auto/discovery/skill/turbo) | Main window top bar |
 | P6 Intelligence hub | Skills / Teach / Memory / Performance / Video |
 
@@ -68,5 +68,3 @@ Turbo may auto-execute **verified** generic desktop skills only — never unveri
 dotnet test tests\DeskPilot.Tests\DeskPilot.Tests.csproj --filter FullyQualifiedName~P6
 dotnet test tests\DeskPilot.Linux.Tests\DeskPilot.Linux.Tests.csproj --filter FullyQualifiedName~P6
 ```
-
-(Linux.Tests also builds on Windows for core logic.)

@@ -28,14 +28,14 @@ public static class P6VaultLocator
             }
         }
 
-        reason = "No p6-agent-vault found. Clone https://github.com/danieloforji1/p6-agent-vault, set p6Agent.vaultPath, vault.path, or env BLOQZ_P6_VAULT / P6_AGENT_VAULT.";
+        reason = "No p6-agent-vault found yet. Bloqz Pilot will auto-clone/seed on load when autoCloneVault is on, or set p6Agent.vaultPath / env BLOQZ_P6_VAULT.";
         return false;
     }
 
     /// <summary>
     /// When vault paths are empty, fill <see cref="P6AgentSettings.VaultPath"/> (and optionally
     /// <see cref="VaultSettings.Path"/>) from env or filesystem discovery. Does not overwrite
-    /// an explicit path. Staging-safe: discovery only locates knowledge; it never enables mutation flags.
+    /// an explicit path. Call <see cref="P6VaultBootstrap.TryEnsure"/> at app startup to clone/seed.
     /// </summary>
     public static bool TryApplyDiscoveredDefaults(AppSettings settings)
     {
