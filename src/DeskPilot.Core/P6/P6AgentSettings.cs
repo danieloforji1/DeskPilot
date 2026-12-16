@@ -83,6 +83,12 @@ public sealed class P6AgentSettings
     /// <summary>Teach Mode (tools + WPF window). On by default in Bloqz Pilot.</summary>
     public bool TeachModeEnabled { get; set; } = true;
 
+    /// <summary>
+    /// When true (default), Teach Mode records the user's mouse/keyboard on authorized apps via
+    /// OS hooks + UIA (not only agent tool calls). Password fields are skipped.
+    /// </summary>
+    public bool TeachUserCaptureEnabled { get; set; } = true;
+
     /// <summary>Video Learning (local ingest + optional deps). On by default; no remote download.</summary>
     public bool VideoLearningEnabled { get; set; } = true;
 

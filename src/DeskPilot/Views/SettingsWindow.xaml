@@ -443,6 +443,9 @@
                     <CheckBox Content="Require scoped approval for high-impact mutations" IsChecked="{Binding P6RequireScopedApproval}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
                     <TextBlock Style="{StaticResource Hint}" Text="Opposite of Act without asking. Turn on to pause for permission on high-impact edits." />
                     <CheckBox Content="Teach Mode (UI + tools)" IsChecked="{Binding P6TeachModeEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
+                    <CheckBox Content="Record my mouse/keyboard in Teach Mode (authorized apps)" IsChecked="{Binding P6TeachUserCaptureEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0"
+                              IsEnabled="{Binding P6TeachModeEnabled}" />
+                    <TextBlock Style="{StaticResource Hint}" Text="When Teach is recording, capture your clicks and typing in authorized processes via UIA/hooks (not only agent tools). Password fields are skipped." />
                     <CheckBox Content="Video Learning (local ingest + optional FFmpeg/Whisper)" IsChecked="{Binding P6VideoLearningEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
                     <CheckBox Content="Performance summary (measured samples only)" IsChecked="{Binding P6PerformanceUiEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
                     <TextBlock Text="Execution mode" Style="{StaticResource FieldLabel}" />

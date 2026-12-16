@@ -5,6 +5,7 @@ using DeskPilot.Core.Agent;
 using DeskPilot.Core.P6.Learning;
 using DeskPilot.Core.P6.Teach;
 using DeskPilot.Core.Settings;
+using DeskPilot.Desktop.Windows.Teach;
 
 namespace DeskPilot.Views;
 
@@ -14,16 +15,25 @@ public partial class TeachModeWindow : Window
     private readonly SettingsStore _store;
     private readonly DispatcherTimer _refresh;
     private readonly SkillCompiler _compiler = new();
+    private readonly ITeachUserCapture _capture;
 
     public TeachModeWindow(AgentSession session, SettingsStore store)
     {
         InitializeComponent();
         _session = session;
         _store = store;
-        _refresh = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
+        _capture = CreateCapture();
+        _capture.Bind(Teach);
+        _refresh = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
         _refresh.Tick += (_, _) => RefreshUi();
         _refresh.Start();
-        Closed += (_, _) => _refresh.Stop();
+        Teach.Changed += OnTeachChanged;
+        Closed += (_, _) =>
+        {
+            Teach.Changed -= OnTeachChanged;
+            _refresh.Stop();
+            _capture.Dispose();
+        };
         RefreshUi();
     }
 
@@ -32,11 +42,26 @@ public partial class TeachModeWindow : Window
     private bool TeachEnabled =>
         (_store.Current.P6Agent?.Enabled == true) && (_store.Current.P6Agent?.TeachModeEnabled == true);
 
+    private bool UserCaptureEnabled =>
+        TeachEnabled && (_store.Current.P6Agent?.TeachUserCaptureEnabled != false);
+
+    private static ITeachUserCapture CreateCapture()
+    {
+        try { return new WindowsTeachUserCapture(); }
+        catch { return new NullTeachUserCapture(); }
+    }
+
+    private void OnTeachChanged(object? sender, EventArgs e)
+    {
+        if (Dispatcher.CheckAccess()) RefreshUi();
+        else Dispatcher.BeginInvoke(RefreshUi);
+    }
+
     private void Start_Click(object sender, RoutedEventArgs e)
     {
         if (!TeachEnabled)
         {
-            MessageBox.Show(this, "Enable p6Agent.enabled and p6Agent.teachModeEnabled in Settings (Advanced), then save.", "Teach Mode");
+            MessageBox.Show(this, "Enable P6 agent and Teach Mode in Settings → P6 agent, then save.", "Teach Mode");
             return;
         }
         try
@@ -44,6 +69,11 @@ public partial class TeachModeWindow : Window
             var app = (AppBox.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "other";
             var procs = ProcessBox.Text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             Teach.Start(TaskBox.Text, app, procs);
+            if (UserCaptureEnabled)
+            {
+                _capture.Bind(Teach);
+                _capture.Start();
+            }
             RefreshUi();
         }
         catch (Exception ex)
@@ -55,12 +85,18 @@ public partial class TeachModeWindow : Window
     private void Pause_Click(object sender, RoutedEventArgs e)
     {
         Teach.Pause();
+        // Keep hooks installed; session state blocks recording.
         RefreshUi();
     }
 
     private void Resume_Click(object sender, RoutedEventArgs e)
     {
         Teach.Resume();
+        if (UserCaptureEnabled && !_capture.IsRunning)
+        {
+            try { _capture.Start(); }
+            catch (Exception ex) { MessageBox.Show(this, ex.Message, "Teach Mode"); }
+        }
         RefreshUi();
     }
 
@@ -84,6 +120,24 @@ public partial class TeachModeWindow : Window
         }
         try
         {
+            _capture.Stop();
+            var liveSteps = Teach.LiveStepCount;
+            if (liveSteps == 0)
+            {
+                MessageBox.Show(this,
+                    "Nothing was recorded yet — the Captured steps list is empty.\n\n" +
+                    "With the red light on, demonstrate the task in an authorized app (mouse clicks and typing). " +
+                    "Each action should appear in Captured steps. Check process names match the app (Task Manager → Details).\n\n" +
+                    "Then click Finish again.",
+                    "Teach Mode");
+                if (UserCaptureEnabled && Teach.State is TeachState.Recording or TeachState.Paused)
+                {
+                    try { _capture.Start(); } catch { /* ignore */ }
+                }
+                RefreshUi();
+                return;
+            }
+
             _session.P6.EnsureRegistry();
             var result = Teach.FinishAndCompile(_compiler);
             if (!result.Ok || result.Skill == null)
@@ -101,9 +155,7 @@ public partial class TeachModeWindow : Window
             {
                 var registry = _session.P6.Registry;
                 if (registry == null)
-                {
                     MessageBox.Show(this, "Skill registry not ready.", "Teach Mode");
-                }
                 else
                 {
                     registry.Upsert(result.Skill);
@@ -124,6 +176,7 @@ public partial class TeachModeWindow : Window
 
     private void Cancel_Click(object sender, RoutedEventArgs e)
     {
+        _capture.Stop();
         Teach.Cancel();
         RefreshUi();
     }
@@ -132,15 +185,23 @@ public partial class TeachModeWindow : Window
     {
         var t = Teach;
         RecIndicator.Visibility = t.IsRecording ? Visibility.Visible : Visibility.Collapsed;
+        var captureNote = UserCaptureEnabled
+            ? (_capture.IsRunning ? "user capture ON" : "user capture ready")
+            : "user capture OFF (Settings → P6 agent)";
         StatusText.Text = TeachEnabled
-            ? $"State: {t.State} · authorized: {string.Join(", ", t.AuthorizedProcesses)}"
-            : "Idle — enable p6Agent.enabled + teachModeEnabled (Settings → Advanced), then save.";
+            ? $"State: {t.State} · {captureNote} · authorized: {string.Join(", ", t.AuthorizedProcesses)}"
+            : "Idle — enable p6Agent.enabled + teachModeEnabled (Settings → P6 agent), then save.";
+
+        var steps = t.Steps.Where(x => !x.Removed).ToList();
+        StepCountText.Text = steps.Count == 0 ? "0 steps" : $"{steps.Count} step{(steps.Count == 1 ? "" : "s")}";
+        EmptyHint.Visibility = steps.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
         StepList.Items.Clear();
-        foreach (var s in t.Steps.Where(x => !x.Removed))
+        foreach (var s in steps)
         {
             var staging = s.UntestedDesktop ? " [staging]" : "";
-            StepList.Items.Add($"{s.Index}. {s.Op}{staging} — {s.Description}");
+            var src = string.IsNullOrWhiteSpace(s.SourceTool) ? "" : $" · {s.SourceTool}";
+            StepList.Items.Add($"{s.Index}. {s.Op}{staging} — {s.Description}{src}");
         }
     }
 }

@@ -19,8 +19,9 @@ public sealed class TeachStep
 }
 
 /// <summary>
-/// UIA-first teach capture for authorized apps only. No continuous background keyboard logging.
-/// Password-like fields are skipped. Produces candidate skills via <see cref="SkillCompiler"/>.
+/// UIA-first teach capture for authorized apps only. Records agent tool calls and/or user
+/// demonstration via <see cref="ITeachUserCapture"/>. Password-like fields are skipped.
+/// Produces candidate skills via <see cref="SkillCompiler"/>.
 /// </summary>
 public sealed class TeachSession
 {
@@ -32,6 +33,10 @@ public sealed class TeachSession
     public string TaskDescription { get; private set; } = "";
     public string Application { get; private set; } = "other";
     public bool IsRecording => State == TeachState.Recording;
+
+    /// <summary>Raised after steps or state change (may be off the UI thread).</summary>
+    public event EventHandler? Changed;
+
     public IReadOnlyList<string> AuthorizedProcesses
     {
         get { lock (_gate) return _authorizedProcesses.ToList(); }
@@ -40,6 +45,11 @@ public sealed class TeachSession
     public IReadOnlyList<TeachStep> Steps
     {
         get { lock (_gate) return _steps.Select(Clone).ToList(); }
+    }
+
+    public int LiveStepCount
+    {
+        get { lock (_gate) return _steps.Count(s => !s.Removed); }
     }
 
     public void Start(string taskDescription, string application, IEnumerable<string> authorizedProcesses)
@@ -60,10 +70,20 @@ public sealed class TeachSession
             Application = string.IsNullOrWhiteSpace(application) ? "other" : application.Trim();
             State = TeachState.Recording;
         }
+        RaiseChanged();
     }
 
-    public void Pause() { lock (_gate) { if (State == TeachState.Recording) State = TeachState.Paused; } }
-    public void Resume() { lock (_gate) { if (State == TeachState.Paused) State = TeachState.Recording; } }
+    public void Pause()
+    {
+        lock (_gate) { if (State == TeachState.Recording) State = TeachState.Paused; }
+        RaiseChanged();
+    }
+
+    public void Resume()
+    {
+        lock (_gate) { if (State == TeachState.Paused) State = TeachState.Recording; }
+        RaiseChanged();
+    }
 
     public void Cancel()
     {
@@ -73,6 +93,13 @@ public sealed class TeachSession
             State = TeachState.Idle;
             TaskDescription = "";
         }
+        RaiseChanged();
+    }
+
+    /// <summary>True when <paramref name="processName"/> is on the teach allowlist (exe suffix optional).</summary>
+    public bool IsAuthorizedProcess(string? processName)
+    {
+        lock (_gate) return IsAuthorized(processName);
     }
 
     /// <summary>
@@ -115,8 +142,52 @@ public sealed class TeachSession
                 SourceTool = toolName,
                 ElementName = elementName,
             });
-            return true;
         }
+        RaiseChanged();
+        return true;
+    }
+
+    /// <summary>
+    /// Record a user demonstration step (mouse/keyboard/UIA). Requires Recording state,
+    /// authorized process when known, and rejects password contexts / secret-looking type text.
+    /// </summary>
+    public bool TryRecordUserAction(
+        string op,
+        string description,
+        Dictionary<string, string?>? args,
+        string? processName,
+        bool untested = false,
+        bool passwordContext = false,
+        string? elementName = null,
+        string source = "user_capture")
+    {
+        lock (_gate)
+        {
+            if (State != TeachState.Recording) return false;
+            if (passwordContext) return false;
+            if (!string.IsNullOrWhiteSpace(processName) && !IsAuthorized(processName)) return false;
+            if (!SkillOpMap.IsKnownOp(op)) return false;
+
+            var map = args ?? new Dictionary<string, string?>(StringComparer.Ordinal);
+            if (string.Equals(op, "ui_type", StringComparison.OrdinalIgnoreCase))
+            {
+                var text = map.TryGetValue("text", out var t) ? t ?? "" : "";
+                if (LooksLikeSecret(text)) return false;
+            }
+
+            _steps.Add(new TeachStep
+            {
+                Index = _steps.Count + 1,
+                Op = op,
+                Description = description,
+                Args = map,
+                UntestedDesktop = untested || (SkillOpMap.Get(op)?.StagingOnly ?? false),
+                SourceTool = source,
+                ElementName = elementName,
+            });
+        }
+        RaiseChanged();
+        return true;
     }
 
     public void AddManualStep(string op, string description, Dictionary<string, string?>? args = null, bool untested = false)
@@ -135,6 +206,7 @@ public sealed class TeachSession
                 UntestedDesktop = untested || (SkillOpMap.Get(op)?.StagingOnly ?? false),
             });
         }
+        RaiseChanged();
     }
 
     public bool RemoveStep(int index)
@@ -144,8 +216,9 @@ public sealed class TeachSession
             var step = _steps.FirstOrDefault(s => s.Index == index);
             if (step == null) return false;
             step.Removed = true;
-            return true;
         }
+        RaiseChanged();
+        return true;
     }
 
     public bool ReorderStep(int index, int newIndex)
@@ -165,18 +238,27 @@ public sealed class TeachSession
 
     public SkillCompiler.CompileResult FinishAndCompile(SkillCompiler compiler)
     {
+        SkillCompiler.CompileResult result;
         lock (_gate)
         {
             if (State is TeachState.Idle)
                 return new SkillCompiler.CompileResult(false, null, Array.Empty<string>(), new[] { "no active teach session" });
             State = TeachState.Finished;
-            return compiler.Compile(new SkillCompiler.CompileRequest(
+            result = compiler.Compile(new SkillCompiler.CompileRequest(
                 Purpose: TaskDescription,
                 Name: Truncate(TaskDescription, 50),
                 Application: Application,
                 TeachSteps: _steps.Select(Clone).ToList(),
                 Aliases: new[] { TaskDescription }));
         }
+        RaiseChanged();
+        return result;
+    }
+
+    private void RaiseChanged()
+    {
+        try { Changed?.Invoke(this, EventArgs.Empty); }
+        catch { /* listeners must not break teach */ }
     }
 
     private bool IsAuthorized(string? process)

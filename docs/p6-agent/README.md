@@ -33,7 +33,7 @@ See **[status-matrix.md](./status-matrix.md)** for implemented / untested / prop
 | Skill Registry + deterministic Skill Runner | **Implemented** |
 | Auto/Discovery/Skill/Turbo modes + UI | **Implemented** |
 | Skill Compiler + correction hooks | **Implemented** |
-| Teach Mode (tools + WPF) | **Implemented** (on by default; not soak-tested on P6) |
+| Teach Mode (user capture + tools + WPF) | **Implemented** (on by default; Windows hooks; not soak-tested on P6) |
 | P6 Intelligence hub (Skills/Memory/Performance/Video) | **Implemented** |
 | Video local ingest + optional-deps pipeline | **Implemented** (no remote download; no auto-verify) |
 | P6/Excel candidate staging skill library | **Implemented** (candidate only; staging ops off by default) |
@@ -51,6 +51,7 @@ See **[status-matrix.md](./status-matrix.md)** for implemented / untested / prop
 | `skillRunnerEnabled` | true | `skill_*` tools |
 | `useVaultSystemPrompt` | true | Overlay vault `AGENT_SYSTEM_PROMPT.md` |
 | `teachModeEnabled` | **true** | Teach UI/tools |
+| `teachUserCaptureEnabled` | **true** | Record user mouse/keyboard on authorized apps (Windows hooks + UIA) |
 | `videoLearningEnabled` | **true** | Video ingest/pipeline |
 | `performanceUiEnabled` | **true** | Measured performance panel |
 | `requireScopedApprovalForMutations` | false when auto-approve on | High-impact edits need approval when auto-approve is off |

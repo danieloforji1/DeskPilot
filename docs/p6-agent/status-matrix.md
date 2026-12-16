@@ -13,7 +13,7 @@
 | Auto / Discovery / Skill / Turbo modes | **Implemented** | `ModeSelector` + UI combo + status; Turbo auto-exec for verified |
 | Skill Compiler (candidates, no `allows_bulk`) | **Implemented** | `P6LearningTests` |
 | User-correction hooks | **Implemented** | `memory_record_correction` + recorder |
-| Teach Mode capture → candidate | **Implemented** | Tools + WPF; **untested** on live P6 UIA soak |
+| Teach Mode capture → candidate | **Implemented** | User hooks (Windows mouse/keyboard + UIA) + agent tools + WPF; **untested** soak on live P6 |
 | WPF Skills / Teach / Memory / Performance / Video hub | **Implemented** | `P6HubWindow` (Windows only) |
 | Performance panel | **Implemented** | Measured samples or empty — never fake |
 | Video local ingest + modular pipeline | **Implemented** | Hash/ingest/stages; FFmpeg/Whisper optional skip; candidate stub |

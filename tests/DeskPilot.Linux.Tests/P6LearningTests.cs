@@ -75,6 +75,45 @@ public class P6LearningTests
     }
 
     [Fact]
+    public void Teach_user_action_records_authorized_clicks_and_skips_password()
+    {
+        var teach = new TeachSession();
+        teach.Start("Click filter", "P6_Professional", new[] { "PM" });
+
+        Assert.True(teach.TryRecordUserAction(
+            "ui_click",
+            "click left 'Filters'",
+            new Dictionary<string, string?> { ["x"] = "10", ["y"] = "20", ["button"] = "left" },
+            processName: "PM",
+            untested: true,
+            elementName: "Filters"));
+
+        Assert.False(teach.TryRecordUserAction(
+            "ui_type",
+            "type secret",
+            new Dictionary<string, string?> { ["text"] = "SecretPass1" },
+            processName: "PM"));
+
+        Assert.False(teach.TryRecordUserAction(
+            "ui_click",
+            "click elsewhere",
+            new Dictionary<string, string?> { ["x"] = "1", ["y"] = "2" },
+            processName: "chrome"));
+
+        Assert.False(teach.TryRecordUserAction(
+            "ui_click",
+            "pwd field",
+            new Dictionary<string, string?> { ["x"] = "1", ["y"] = "2" },
+            processName: "PM",
+            passwordContext: true));
+
+        Assert.Equal(1, teach.LiveStepCount);
+        var compiled = teach.FinishAndCompile(new SkillCompiler());
+        Assert.True(compiled.Ok);
+        Assert.Contains(compiled.Skill!.Workflow, s => s.Op == "ui_click");
+    }
+
+    [Fact]
     public async Task Correction_recorder_stores_user_preference()
     {
         var db = Path.Combine(TempDir(), "memory.db");

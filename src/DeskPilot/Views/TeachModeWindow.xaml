@@ -22,7 +22,7 @@
             <StackPanel>
                 <TextBlock Text="Teach Mode" FontSize="18" FontWeight="SemiBold" />
                 <TextBlock Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,4,0,0"
-                           Text="Authorized apps only. Prefer UI Automation over coordinates. Password-like typing is never captured. Candidate skills are never auto-verified." />
+                           Text="Red light = recording your actions in authorized apps (mouse clicks via UIA, typing, shortcuts). Password fields are skipped. Agent tool calls are also recorded. Candidate skills are never auto-verified." />
             </StackPanel>
         </DockPanel>
 
@@ -37,13 +37,20 @@
                 <ComboBoxItem Content="other" />
             </ComboBox>
             <TextBlock Text="Authorized processes (comma-separated)" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}" Margin="0,10,0,4" />
-            <TextBox x:Name="ProcessBox" Text="notepad,excel,PM.exe" ToolTip="Only these process names may contribute teach steps when process is known." />
+            <TextBox x:Name="ProcessBox" Text="notepad,excel,PM,Primavera.P6.Client,EXCEL" ToolTip="Process names without .exe. Only these may contribute teach steps when the foreground process is known." />
             <TextBlock x:Name="StatusText" Margin="0,10,0,0" Foreground="{DynamicResource SubtleTextBrush}" Text="Idle — enable p6Agent.teachModeEnabled in settings." />
         </StackPanel>
 
         <Border Grid.Row="2" Style="{DynamicResource CardBorder}" Margin="0,14,0,0" Padding="10">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="Captured steps" FontWeight="SemiBold" Margin="0,0,0,8" />
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <TextBlock Text="Captured steps" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <TextBlock x:Name="StepCountText" DockPanel.Dock="Right" HorizontalAlignment="Right"
+                               Foreground="{DynamicResource SubtleTextBrush}" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock x:Name="EmptyHint" TextWrapping="Wrap" Margin="0,0,0,8"
+                           Foreground="{DynamicResource SubtleTextBrush}"
+                           Text="No steps yet. With the red light on, click and type in an authorized app (process name must match Task Manager). Each action should appear here within a moment. Finishing with an empty list fails." />
                 <ListBox x:Name="StepList" />
             </DockPanel>
         </Border>

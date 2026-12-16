@@ -6,17 +6,17 @@
 |-------|----------|
 | `SkillCompiler` | Candidate skills from experience tool calls or teach steps; drops failures; never `allows_bulk`; never auto-verifies |
 | `CorrectionRecorder` / `memory_record_correction` | Sanitized corrections → SQLite (`user_preference`) |
-| `TeachSession` + teach_* + `TeachModeWindow` | Authorized processes; skip password-like typing; finish → candidate |
+| `TeachSession` + teach_* + `TeachModeWindow` + `WindowsTeachUserCapture` | Red light = recording: user mouse/keyboard on authorized apps (Win32 hooks + UIA) and/or agent tool calls; skip password fields; finish → candidate. Flag: `teachUserCaptureEnabled` (default on) |
 | `VideoLearningScaffold` | Local path ingest + SHA-256; probe FFmpeg/Whisper; skip missing deps; emit candidate stub for review |
 | `PerformanceMetricsStore` | Measured samples only |
 | `P6HubWindow` | Skills / Teach / Memory / Performance / Video panels |
 
 ## Untested on real P6/Excel desktops
 
-- Continuous UIA event hooks without agent tools
-- Teach soak against Primavera P6 Professional process identity
+- Teach soak against Primavera P6 Professional process identity (hooks implemented; needs live P6 validation)
 - Actual FFmpeg keyframe extraction / Whisper transcription invocation
 - Any claim that staging P6 skills are production-ready
+- Linux user-input teach hooks (Windows only for now)
 
 ## Proposed
 
