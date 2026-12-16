@@ -58,12 +58,12 @@ public sealed class P6AgentSettings
     /// </summary>
     public bool SuggestRoutedSkills { get; set; } = true;
 
-    /// <summary>Experimental Teach Mode UI/features (not implemented in Phase 1 — flag reserved).</summary>
+    /// <summary>Experimental Teach Mode (tools + WPF window). Off by default.</summary>
     public bool TeachModeEnabled { get; set; }
 
-    /// <summary>Experimental Video Learning features (not implemented in Phase 1 — flag reserved).</summary>
+    /// <summary>Experimental Video Learning scaffold (register/list only — no FFmpeg/Whisper). Off by default.</summary>
     public bool VideoLearningEnabled { get; set; }
 
-    /// <summary>Experimental Performance dashboard (not implemented in Phase 1 — flag reserved).</summary>
+    /// <summary>Experimental measured-only performance summary tools/UI. Off by default.</summary>
     public bool PerformanceUiEnabled { get; set; }
 }

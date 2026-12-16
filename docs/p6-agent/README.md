@@ -41,7 +41,12 @@ knowledge substrate and a local SQLite memory database for experiential learning
        "requireScopedApprovalForMutations": true,
        "maxMemoryHits": 5,
        "memoryDbPath": "",
-       "defaultApplication": "P6_Professional"
+       "defaultApplication": "P6_Professional",
+       "skillRunnerEnabled": true,
+       "teachModeEnabled": false,
+       "videoLearningEnabled": false,
+       "performanceUiEnabled": false,
+       "allowStagingSkillOps": false
      },
      "safety": {
        "confirm": "riskyOnly",
@@ -61,7 +66,7 @@ knowledge substrate and a local SQLite memory database for experiential learning
 
 | Capability | Status |
 |------------|--------|
-| Experience recording on session/tool events | **Implemented** (structured, sanitized) |
+| Experience recording on session/tool events | **Implemented** (mode/skill/interventions; sanitized) |
 | SQLite + FTS memory with schema versioning | **Implemented** |
 | Memory retrieval before task execution | **Implemented** (deterministic filters + FTS) |
 | Outcome classification | **Implemented** (`verified_success` never without independent evidence; uncertain ≠ success) |
@@ -72,8 +77,12 @@ knowledge substrate and a local SQLite memory database for experiential learning
 | `skill_list` / `skill_plan` / `skill_run` / `skill_route` tools | **Implemented** (when `p6Agent.enabled`) |
 | Basic task routing (alias / keywords) | **Implemented** |
 | Generic desktop primitive skills | **Implemented** (list/focus/wait/observe) |
+| Skill Compiler (`skill_compile`) | **Implemented** — candidates only; never `allows_bulk` |
+| User-correction memory (`memory_record_correction`) | **Implemented** |
+| Teach Mode (tools + WPF window) | **Implemented** behind `teachModeEnabled` — UIA-first via tool feed; **not** soak-tested on P6 |
+| Video Learning | **Scaffold only** behind `videoLearningEnabled` (register/list; no download/transcribe) |
+| Performance summary | **Scaffold** behind `performanceUiEnabled` (measured samples only) |
 | Full P6 playbook library (verified) | **Not claimed** — staging only |
-| Teach / Video / Performance UI | **Proposed** (feature flags reserved, off) |
 | Verified production P6 UI selectors | **Not claimed** — staging/`untested_desktop` only |
 
 ## Staging tests
@@ -92,4 +101,6 @@ dotnet test tests/DeskPilot.Linux.Tests/DeskPilot.Linux.Tests.csproj --filter Fu
 
 - [Source audit](./audit.md) — DeskPilot capabilities verified from code
 - [Architecture](./architecture.md) — runtime hooks and data flow
+- [Skill Runner](./skill-runner.md) — deterministic execution
+- [Learning / Teach / Video](./learning.md) — compiler, corrections, scaffolds (honest status)
 - [Skill mapping](./skill-op-map.md) — declarative ops → tools

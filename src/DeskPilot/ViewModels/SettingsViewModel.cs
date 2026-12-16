@@ -713,6 +713,62 @@ public sealed class SettingsViewModel : SettingsBindableBase, IDisposable
     public string ScreenshotsToKeepText { get => _screenshotsToKeepText; set => Set(ref _screenshotsToKeepText, value ?? ""); }
     public string TypingDelayText { get => _typingDelayText; set => Set(ref _typingDelayText, value ?? ""); }
 
+    // ---- P6 agent (Advanced) ----
+
+    public bool P6AgentEnabled
+    {
+        get => Settings.P6Agent.Enabled;
+        set => Through(Settings.P6Agent.Enabled, value, v => Settings.P6Agent.Enabled = v);
+    }
+
+    public string P6VaultPath
+    {
+        get => Settings.P6Agent.VaultPath;
+        set => Through(Settings.P6Agent.VaultPath, value ?? "", v => Settings.P6Agent.VaultPath = v);
+    }
+
+    public bool P6SkillRunnerEnabled
+    {
+        get => Settings.P6Agent.SkillRunnerEnabled;
+        set => Through(Settings.P6Agent.SkillRunnerEnabled, value, v => Settings.P6Agent.SkillRunnerEnabled = v);
+    }
+
+    public bool P6AllowStagingSkillOps
+    {
+        get => Settings.P6Agent.AllowStagingSkillOps;
+        set => Through(Settings.P6Agent.AllowStagingSkillOps, value, v => Settings.P6Agent.AllowStagingSkillOps = v);
+    }
+
+    public bool P6TeachModeEnabled
+    {
+        get => Settings.P6Agent.TeachModeEnabled;
+        set => Through(Settings.P6Agent.TeachModeEnabled, value, v => Settings.P6Agent.TeachModeEnabled = v);
+    }
+
+    public bool P6VideoLearningEnabled
+    {
+        get => Settings.P6Agent.VideoLearningEnabled;
+        set => Through(Settings.P6Agent.VideoLearningEnabled, value, v => Settings.P6Agent.VideoLearningEnabled = v);
+    }
+
+    public bool P6PerformanceUiEnabled
+    {
+        get => Settings.P6Agent.PerformanceUiEnabled;
+        set => Through(Settings.P6Agent.PerformanceUiEnabled, value, v => Settings.P6Agent.PerformanceUiEnabled = v);
+    }
+
+    public bool P6RecordExperiences
+    {
+        get => Settings.P6Agent.RecordExperiences;
+        set => Through(Settings.P6Agent.RecordExperiences, value, v => Settings.P6Agent.RecordExperiences = v);
+    }
+
+    public bool P6RequireScopedApproval
+    {
+        get => Settings.P6Agent.RequireScopedApprovalForMutations;
+        set => Through(Settings.P6Agent.RequireScopedApprovalForMutations, value, v => Settings.P6Agent.RequireScopedApprovalForMutations = v);
+    }
+
     // ---- Interface ----
 
     public bool AdvancedMode

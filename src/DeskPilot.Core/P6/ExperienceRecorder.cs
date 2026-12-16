@@ -1,6 +1,7 @@
 using DeskPilot.Core.Abstractions;
 using DeskPilot.Core.P6.Memory;
 using DeskPilot.Core.P6.Models;
+using DeskPilot.Core.P6.Teach;
 using DeskPilot.Core.Runtime;
 
 namespace DeskPilot.Core.P6;
@@ -22,7 +23,12 @@ public sealed class ExperienceRecorder
         get { lock (_gate) return _active; }
     }
 
-    public ExperienceSession BeginTask(string userMessage, string? application = null, string? taskType = null, string? environmentId = null)
+    public ExperienceSession BeginTask(
+        string userMessage,
+        string? application = null,
+        string? taskType = null,
+        string? environmentId = null,
+        string? mode = null)
     {
         var session = new ExperienceSession
         {
@@ -31,10 +37,55 @@ public sealed class ExperienceRecorder
             Application = application ?? MemoryRetriever.InferApplication(userMessage),
             TaskType = taskType ?? MemoryRetriever.InferTaskType(userMessage),
             EnvironmentId = environmentId,
+            Mode = string.IsNullOrWhiteSpace(mode) ? "discovery" : mode.Trim(),
             StartedUtc = DateTimeOffset.UtcNow,
         };
         lock (_gate) _active = session;
         return session;
+    }
+
+    public void SetMode(string mode)
+    {
+        lock (_gate)
+        {
+            if (_active == null) return;
+            _active.Mode = string.IsNullOrWhiteSpace(mode) ? _active.Mode : mode.Trim();
+        }
+    }
+
+    public void SetSkillContext(string? skillId, string? workflowId = null)
+    {
+        lock (_gate)
+        {
+            if (_active == null) return;
+            _active.SkillId = string.IsNullOrWhiteSpace(skillId) ? null : skillId.Trim();
+            _active.WorkflowId = string.IsNullOrWhiteSpace(workflowId) ? _active.SkillId : workflowId.Trim();
+            if (!string.IsNullOrWhiteSpace(skillId) &&
+                string.Equals(_active.Mode, "discovery", StringComparison.OrdinalIgnoreCase))
+                _active.Mode = "skill";
+        }
+    }
+
+    public void RecordHumanIntervention(string note)
+    {
+        lock (_gate)
+        {
+            if (_active == null || string.IsNullOrWhiteSpace(note)) return;
+            var sanitized = ExperienceSanitizer.SanitizeNotes(note, 200);
+            if (!string.IsNullOrWhiteSpace(sanitized))
+                _active.HumanInterventions.Add(sanitized!);
+        }
+    }
+
+    public void RecordUnexpected(string note)
+    {
+        lock (_gate)
+        {
+            if (_active == null || string.IsNullOrWhiteSpace(note)) return;
+            var sanitized = ExperienceSanitizer.SanitizeNotes(note, 160);
+            if (!string.IsNullOrWhiteSpace(sanitized))
+                _active.UnexpectedObservations.Add(sanitized!);
+        }
     }
 
     public void RecordToolCall(string name, bool isError, string? notes = null, bool blocked = false)
@@ -63,6 +114,7 @@ public sealed class ExperienceRecorder
                 Intent = "(unscoped)",
                 Application = "other",
                 TaskType = "general",
+                Mode = "discovery",
                 StartedUtc = DateTimeOffset.UtcNow,
             };
             _active = null;
@@ -82,8 +134,12 @@ public sealed class ExperienceRecorder
             TaskType = session.TaskType,
             Application = session.Application,
             EnvironmentId = session.EnvironmentId,
+            WorkflowId = session.WorkflowId ?? session.SkillId,
             Intent = session.Intent,
+            AttemptedStrategy = session.Mode + (session.SkillId != null ? ":" + session.SkillId : ""),
             ToolCalls = session.ToolCalls.ToList(),
+            UnexpectedObservations = session.UnexpectedObservations.ToList(),
+            HumanInterventions = session.HumanInterventions.ToList(),
             Status = P6Schema.FormatStatus(classification.Status),
             FailureCategory = classification.FailureCategory,
             ObservedOutcome = classification.Summary,
@@ -91,6 +147,7 @@ public sealed class ExperienceRecorder
                 ? P6Schema.FormatConfidence(MemoryConfidence.Verified)
                 : P6Schema.FormatConfidence(MemoryConfidence.Unverified),
             Scope = "this_session",
+            // TurnStats.Steps counts tool calls, not model round-trips — leave model_calls unset unless measured elsewhere.
             ModelCalls = null,
             Tokens = new ExperienceTokens
             {
@@ -113,10 +170,10 @@ public sealed class ExperienceRecorder
             Lesson = classification.Status is ExperienceStatus.Failed or ExperienceStatus.BlockedPermissions
                 ? ExperienceSanitizer.SanitizeNotes(classification.Summary, 200)
                 : null,
+            EvidenceRefs = session.SkillId != null ? new List<string> { "skill:" + session.SkillId } : new(),
             Layer1Touch = false,
         };
 
-        // validated_success path is intentionally unreachable here without ApplyVerification.
         ExperienceRecordValidator.ValidateOrThrow(record);
         await _store.UpsertExperienceAsync(record, ct).ConfigureAwait(false);
         return record;
@@ -129,23 +186,37 @@ public sealed class ExperienceRecorder
         public string Application { get; init; } = "other";
         public string TaskType { get; init; } = "general";
         public string? EnvironmentId { get; init; }
+        public string Mode { get; set; } = "discovery";
+        public string? SkillId { get; set; }
+        public string? WorkflowId { get; set; }
         public DateTimeOffset StartedUtc { get; init; }
         public List<ExperienceToolCall> ToolCalls { get; } = new();
+        public List<string> HumanInterventions { get; } = new();
+        public List<string> UnexpectedObservations { get; } = new();
     }
 }
 
-/// <summary>Wraps a tool host to feed the experience recorder on every call.</summary>
+/// <summary>Wraps a tool host to feed the experience recorder and optional Teach Mode capture.</summary>
 public sealed class RecordingToolHost : IToolHost
 {
     private readonly IToolHost _inner;
     private readonly Func<ExperienceRecorder?> _recorder;
     private readonly Func<bool> _enabled;
+    private readonly Func<TeachSession?>? _teach;
+    private readonly Func<string?>? _foregroundProcess;
 
-    public RecordingToolHost(IToolHost inner, Func<ExperienceRecorder?> recorder, Func<bool> enabled)
+    public RecordingToolHost(
+        IToolHost inner,
+        Func<ExperienceRecorder?> recorder,
+        Func<bool> enabled,
+        Func<TeachSession?>? teach = null,
+        Func<string?>? foregroundProcess = null)
     {
         _inner = inner;
         _recorder = recorder;
         _enabled = enabled;
+        _teach = teach;
+        _foregroundProcess = foregroundProcess;
     }
 
     public IReadOnlyList<ToolSpec> GetTools() => _inner.GetTools();
@@ -160,7 +231,19 @@ public sealed class RecordingToolHost : IToolHost
                 || result.Text?.Contains("approval", StringComparison.OrdinalIgnoreCase) == true
                 || result.Text?.StartsWith("BLOCKED:", StringComparison.OrdinalIgnoreCase) == true);
             recorder.RecordToolCall(name, result.IsError, Clip(result.Text), blocked);
+
+            if (name.StartsWith("skill_run", StringComparison.Ordinal) && !result.IsError)
+                recorder.SetMode("skill");
         }
+
+        var teach = _teach?.Invoke();
+        if (teach is { IsRecording: true })
+        {
+            // Agent-driven teach: process check when available; session Start already listed authorized apps.
+            var process = _foregroundProcess?.Invoke();
+            teach.TryRecordTool(name, arguments, result.Text, process);
+        }
+
         return result;
     }
 

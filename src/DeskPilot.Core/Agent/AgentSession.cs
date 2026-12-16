@@ -153,6 +153,9 @@ public sealed class AgentSession : IAgentSession
 
     public string ActiveDescription => SessionConfig.DescribeProfile(_store.Current.ActiveProfile);
 
+    /// <summary>P6 specialist runtime (teach/compile/skills). Tools no-op when <c>p6Agent.enabled</c> is false.</summary>
+    public P6AgentRuntime P6 => _p6;
+
     /// <summary>The tools exactly as backends and the MCP server see them (observed, guarded).</summary>
     internal IToolHost Tools => _tools;
 

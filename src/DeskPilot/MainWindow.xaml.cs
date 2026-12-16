@@ -42,6 +42,7 @@ public partial class MainWindow : Window
         viewModel.TurnStarted += OnTurnStarted;
         viewModel.TurnEnded += OnTurnEnded;
         viewModel.SettingsRequested += () => OpenSettings();
+        viewModel.TeachModeRequested += () => OpenTeachMode();
         viewModel.ImageRequested += OpenImage;
         viewModel.CopyRequested += CopyToClipboard;
         viewModel.FocusInputRequested += FocusInput;
@@ -220,6 +221,30 @@ public partial class MainWindow : Window
         finally
         {
             _settingsOpen = false;
+        }
+    }
+
+    /// <summary>Opens Teach Mode (non-modal) when P6 teach flags are enabled.</summary>
+    public void OpenTeachMode()
+    {
+        if (_vm == null) return;
+        if (_vm.Session is not Core.Agent.AgentSession agent)
+        {
+            _vm.Conversation.AddStatus("Teach Mode requires the full agent session.", Core.Abstractions.StatusLevel.Warning);
+            return;
+        }
+        try
+        {
+            var win = new TeachModeWindow(agent, _vm.Store);
+            if (IsVisible) win.Owner = this;
+            else win.WindowStartupLocation = WindowStartupLocation.CenterScreen;
+            NativeUi.Prepare(win);
+            win.Show();
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Teach Mode window failed", ex);
+            _vm.Conversation.AddStatus($"Teach Mode could not open: {ex.Message}", Core.Abstractions.StatusLevel.Error);
         }
     }
 

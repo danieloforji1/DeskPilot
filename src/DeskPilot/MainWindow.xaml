@@ -336,6 +336,7 @@
                     <ColumnDefinition Width="0.1*" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
                 <ComboBox x:Name="ProfileBox" Grid.Column="0"
@@ -403,7 +404,12 @@
                     </StackPanel>
                 </Border>
 
-                <Button Grid.Column="7" Margin="8,0,0,0" Style="{StaticResource IconButton}" Content="&#xE713;"
+                <Button Grid.Column="7" Margin="8,0,0,0" Style="{StaticResource IconButton}" Content="&#xE7C3;"
+                        Command="{Binding OpenTeachModeCommand}"
+                        Visibility="{Binding ShowTeachMode, Converter={StaticResource BoolToVis}}"
+                        ToolTip="Teach Mode" AutomationProperties.Name="Teach Mode" />
+
+                <Button Grid.Column="8" Margin="8,0,0,0" Style="{StaticResource IconButton}" Content="&#xE713;"
                         Command="{Binding OpenSettingsCommand}"
                         ToolTip="Settings (Ctrl+,)" AutomationProperties.Name="Settings" />
             </Grid>

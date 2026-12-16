@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 using DeskPilot.Core.Abstractions;
+using DeskPilot.Core.P6.Performance;
 using DeskPilot.Core.Runtime;
 using DeskPilot.Core.Settings;
 
@@ -18,6 +18,8 @@ public sealed class SkillToolHost : IToolHost
     private readonly Func<SkillRegistry?> _registry;
     private readonly SkillRunner _runner;
     private readonly AgentRunControl? _control;
+    private readonly Func<PerformanceMetricsStore?>? _perf;
+    private readonly Func<ExperienceRecorder?>? _recorder;
     private readonly TaskRouter _router = new();
 
     public SkillToolHost(
@@ -25,13 +27,17 @@ public sealed class SkillToolHost : IToolHost
         Func<IToolHost> desktopTools,
         Func<SkillRegistry?> registry,
         SkillRunner runner,
-        AgentRunControl? control = null)
+        AgentRunControl? control = null,
+        Func<PerformanceMetricsStore?>? perf = null,
+        Func<ExperienceRecorder?>? recorder = null)
     {
         _settings = settings;
         _desktopTools = desktopTools;
         _registry = registry;
         _runner = runner;
         _control = control;
+        _perf = perf;
+        _recorder = recorder;
     }
 
     public IReadOnlyList<ToolSpec> GetTools()
@@ -132,6 +138,8 @@ public sealed class SkillToolHost : IToolHost
         if (!TryGetSkill(registry, arguments, out var skill, out var inputs, out var error))
             return ToolResult.Error(error!);
 
+        _recorder?.Invoke()?.SetSkillContext(skill!.SkillId);
+
         var options = RunOptionsFromSettings();
         var result = await _runner.RunAsync(skill!, inputs, _desktopTools(), options, _control, ct).ConfigureAwait(false);
         if (!result.Accepted)
@@ -157,6 +165,24 @@ public sealed class SkillToolHost : IToolHost
             if (result.Completed) skill.Stats.VerifiedSuccesses++;
             else skill.Stats.Fails++;
             registry.Upsert(skill);
+        }
+        catch (Exception)
+        {
+            // non-fatal
+        }
+
+        try
+        {
+            _perf?.Invoke()?.Record(new PerformanceMetricsStore.MetricSample
+            {
+                Kind = "skill_run",
+                SkillId = skill!.SkillId,
+                DurationMs = (int)result.Duration.TotalMilliseconds,
+                Ops = result.Steps.Count(s => !s.Skipped),
+                ModelCalls = 0, // deterministic runner: no LLM between ops
+                Completed = result.Completed,
+                Measured = true,
+            });
         }
         catch (Exception)
         {

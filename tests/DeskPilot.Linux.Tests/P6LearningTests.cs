@@ -1,0 +1,150 @@
+using System.Text.Json;
+using DeskPilot.Core.Abstractions;
+using DeskPilot.Core.P6;
+using DeskPilot.Core.P6.Learning;
+using DeskPilot.Core.P6.Memory;
+using DeskPilot.Core.P6.Models;
+using DeskPilot.Core.P6.Performance;
+using DeskPilot.Core.P6.Skills;
+using DeskPilot.Core.P6.Teach;
+using DeskPilot.Core.P6.Video;
+using DeskPilot.Core.Settings;
+
+namespace DeskPilot.Linux.Tests;
+
+public class P6LearningTests
+{
+    private static string TempDir()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "deskpilot-p6-learning", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(path);
+        return path;
+    }
+
+    [Fact]
+    public void Compiler_builds_candidate_from_tool_calls_never_allows_bulk()
+    {
+        var calls = new[]
+        {
+            new ExperienceToolCall { Name = "list_windows", Result = "success", Notes = "ok" },
+            new ExperienceToolCall { Name = "focus_window", Result = "success", Notes = "title=Notepad" },
+            new ExperienceToolCall { Name = "type_text", Result = "success", Notes = "Type 'hello'" },
+            new ExperienceToolCall { Name = "click", Result = "fail", Notes = "miss" }, // dropped
+        };
+        var result = new SkillCompiler().Compile(new SkillCompiler.CompileRequest(
+            Purpose: "Type into Notepad",
+            Application: "other",
+            ToolCalls: calls,
+            ProvenanceExperienceId: "exp_demo"));
+
+        Assert.True(result.Ok);
+        Assert.NotNull(result.Skill);
+        Assert.Equal("candidate", result.Skill!.Status);
+        Assert.False(result.Skill.AllowsBulk);
+        Assert.Contains(result.Skill.Workflow, s => s.Op == "list_windows");
+        Assert.Contains(result.Skill.Workflow, s => s.Op == "focus_window");
+        Assert.DoesNotContain(result.Skill.Workflow, s => s.Op == "ui_click"); // failed click dropped
+        Assert.Contains(result.Skill.Workflow, s => s.Op == "ui_type");
+        Assert.Empty(SkillValidator.Validate(result.Skill));
+    }
+
+    [Fact]
+    public void Teach_session_skips_secrets_and_compiles_candidate()
+    {
+        var teach = new TeachSession();
+        teach.Start("Rename activity demo", "P6_Professional", new[] { "PM", "notepad" });
+
+        using var ok = JsonDocument.Parse("""{"title":"Notepad"}""");
+        Assert.True(teach.TryRecordTool("focus_window", ok.RootElement, "ok", null));
+
+        using var secret = JsonDocument.Parse("""{"text":"SecretPass1"}""");
+        Assert.False(teach.TryRecordTool("type_text", secret.RootElement, "ok", null));
+
+        using var type = JsonDocument.Parse("""{"text":"hello world"}""");
+        Assert.True(teach.TryRecordTool("type_text", type.RootElement, "ok", null));
+
+        // Unauthorized process when known → reject
+        using var click = JsonDocument.Parse("""{"x":1,"y":2}""");
+        Assert.False(teach.TryRecordTool("click", click.RootElement, "ok", "chrome"));
+
+        var compiled = teach.FinishAndCompile(new SkillCompiler());
+        Assert.True(compiled.Ok);
+        Assert.Equal("candidate", compiled.Skill!.Status);
+        Assert.False(compiled.Skill.AllowsBulk);
+        Assert.Contains(compiled.Skill.KnownLimitations, l => l.Contains("Candidate", StringComparison.OrdinalIgnoreCase) || l.Contains("bulk", StringComparison.OrdinalIgnoreCase) || l.Contains("provenance"));
+    }
+
+    [Fact]
+    public async Task Correction_recorder_stores_user_preference()
+    {
+        var db = Path.Combine(TempDir(), "memory.db");
+        await using var store = new SqliteMemoryStore(db);
+        await store.EnsureCreatedAsync();
+        var corr = new CorrectionRecorder(store);
+        var record = await corr.RecordAsync(new CorrectionRecorder.CorrectionInput(
+            OriginalInterpretation: "open filter dialog",
+            OriginalAction: "clicked wrong button",
+            UserCorrection: "Use Filters > New Filter menu",
+            Application: "P6_Professional"));
+
+        Assert.Equal("user_preference", record.Confidence);
+        Assert.Equal("user_corrections", record.FailureCategory);
+        var loaded = await store.GetExperienceAsync(record.ExperienceId);
+        Assert.NotNull(loaded);
+        Assert.Contains("CORRECTION", loaded!.Intent);
+    }
+
+    [Fact]
+    public void Video_scaffold_requires_authorization_and_does_not_download()
+    {
+        var root = Path.Combine(TempDir(), "video");
+        var scaffold = new VideoLearningScaffold(root);
+        Assert.Throws<InvalidOperationException>(() => scaffold.Register("demo", authorizedByUser: false));
+        var job = scaffold.Register("demo tutorial", authorizedByUser: true, provenanceNotes: "local only");
+        Assert.Equal(nameof(VideoLearningScaffold.Stage.AwaitingMedia), job.Stage);
+        Assert.Contains(job.Notes, n => n.Contains("Scaffold only", StringComparison.OrdinalIgnoreCase));
+        Assert.Single(scaffold.List());
+    }
+
+    [Fact]
+    public void Performance_store_rejects_unmeasured_samples()
+    {
+        var path = Path.Combine(TempDir(), "perf.json");
+        var store = new PerformanceMetricsStore(path);
+        Assert.Throws<ArgumentException>(() => store.Record(new PerformanceMetricsStore.MetricSample
+        {
+            Kind = "skill_run",
+            Measured = false,
+            DurationMs = 1,
+        }));
+        store.Record(new PerformanceMetricsStore.MetricSample
+        {
+            Kind = "skill_run",
+            SkillId = "skill.desktop.list_windows",
+            DurationMs = 12,
+            Ops = 2,
+            Completed = true,
+            Measured = true,
+        });
+        Assert.Contains("Measured samples", store.Summarize());
+    }
+
+    [Fact]
+    public async Task Experience_recorder_tracks_mode_skill_and_interventions()
+    {
+        var db = Path.Combine(TempDir(), "memory.db");
+        await using var store = new SqliteMemoryStore(db);
+        await store.EnsureCreatedAsync();
+        var rec = new ExperienceRecorder(store);
+        rec.BeginTask("list windows", mode: "discovery");
+        rec.SetSkillContext("skill.desktop.list_windows");
+        rec.RecordHumanIntervention("user corrected window title");
+        rec.RecordToolCall("list_windows", isError: false, notes: "ok");
+        var record = await rec.CompleteAsync(
+            new TurnResult(TurnOutcome.Completed, "done", new TurnStats(1, 1, 1, null, TimeSpan.FromMilliseconds(5), "t"), null));
+
+        Assert.Equal("skill:skill.desktop.list_windows", record.AttemptedStrategy);
+        Assert.Contains(record.HumanInterventions, h => h.Contains("corrected"));
+        Assert.Contains(record.EvidenceRefs, e => e.Contains("skill.desktop.list_windows"));
+    }
+}

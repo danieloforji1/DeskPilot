@@ -639,6 +639,24 @@
                 <StackPanel Visibility="{Binding SelectedSectionKey, Converter={StaticResource EqVis}, ConverterParameter=advanced}">
                     <TextBlock Text="Advanced" Style="{DynamicResource SectionHeader}" />
 
+                    <Border Style="{DynamicResource CardBorder}" Margin="0,0,0,20" Padding="16">
+                        <StackPanel>
+                            <TextBlock Text="P6 agent (experimental)" FontSize="15" FontWeight="SemiBold" />
+                            <TextBlock Style="{StaticResource Hint}"
+                                       Text="Primavera P6 / Excel specialist mode. Off by default. Teach, Video, and Performance stay behind their own flags." />
+                            <CheckBox Content="Enable P6 agent mode" IsChecked="{Binding P6AgentEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,12,0,0" />
+                            <TextBlock Text="P6 vault path (optional override)" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding P6VaultPath, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="P6 vault path" />
+                            <CheckBox Content="Skill Runner tools (skill_list / plan / route / run)" IsChecked="{Binding P6SkillRunnerEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,12,0,0" />
+                            <CheckBox Content="Allow staging / untested desktop skill ops" IsChecked="{Binding P6AllowStagingSkillOps}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
+                            <CheckBox Content="Record experiences to local memory" IsChecked="{Binding P6RecordExperiences}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
+                            <CheckBox Content="Require scoped approval for high-impact mutations" IsChecked="{Binding P6RequireScopedApproval}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
+                            <CheckBox Content="Teach Mode (UI + tools)" IsChecked="{Binding P6TeachModeEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
+                            <CheckBox Content="Video Learning scaffold (register only — no download/transcribe)" IsChecked="{Binding P6VideoLearningEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
+                            <CheckBox Content="Performance summary (measured samples only)" IsChecked="{Binding P6PerformanceUiEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Border>
+
                     <TextBlock Text="System prompt" Style="{StaticResource FieldLabel}" />
                     <TextBlock Style="{StaticResource Intro}"
                                Text="The full instructions sent to the model before your request. Leave it empty to use the built-in prompt, which is kept up to date with DeskPilot. Your instructions (their own page) are added through the {{USER_INSTRUCTIONS}} placeholder." />

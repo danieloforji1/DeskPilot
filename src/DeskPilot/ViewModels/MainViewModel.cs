@@ -72,6 +72,7 @@ public sealed class MainViewModel : ObservableModel, IDisposable
         CopyLogCommand = new ActionCommand(CopyLog, () => HasItems);
         RefreshModelsCommand = new AsyncActionCommand(RefreshModelsAsync, () => !IsRefreshingModels);
         OpenSettingsCommand = new ActionCommand(() => SettingsRequested?.Invoke());
+        OpenTeachModeCommand = new ActionCommand(() => TeachModeRequested?.Invoke(), () => ShowTeachMode);
         OpenImageCommand = new ActionCommand(p => { if (p is ToolStepItem { HasImage: true } step) ImageRequested?.Invoke(step); });
         UseExampleCommand = new ActionCommand(p =>
         {
@@ -111,6 +112,7 @@ public sealed class MainViewModel : ObservableModel, IDisposable
     public ActionCommand CopyLogCommand { get; }
     public AsyncActionCommand RefreshModelsCommand { get; }
     public ICommand OpenSettingsCommand { get; }
+    public ActionCommand OpenTeachModeCommand { get; }
     public ICommand OpenImageCommand { get; }
     public ICommand UseExampleCommand { get; }
     public AsyncActionCommand StopCommand { get; }
@@ -120,9 +122,14 @@ public sealed class MainViewModel : ObservableModel, IDisposable
     /// <summary>A turn ended and its footer is in the log (UI thread).</summary>
     public event Action? TurnEnded;
     public event Action? SettingsRequested;
+    public event Action? TeachModeRequested;
     public event Action<ToolStepItem>? ImageRequested;
     public event Action<string>? CopyRequested;
     public event Action? FocusInputRequested;
+
+    /// <summary>True when P6 + Teach Mode flags are on (toolbar button).</summary>
+    public bool ShowTeachMode =>
+        Store.Current.P6Agent?.Enabled == true && Store.Current.P6Agent?.TeachModeEnabled == true;
 
     // ---------------------------------------------------------------- top bar
 
@@ -471,6 +478,8 @@ public sealed class MainViewModel : ObservableModel, IDisposable
         }
         // Re-push the model text: replacing the combo's items can blank its text box.
         OnPropertyChanged(nameof(ModelText));
+        OnPropertyChanged(nameof(ShowTeachMode));
+        OpenTeachModeCommand.RaiseCanExecuteChanged();
         UpdateStatusBar();
     }
 
