@@ -17,6 +17,8 @@ public sealed class AppSettings
     public ScreenSettings Screen { get; set; } = new();
     public UiSettings Ui { get; set; } = new();
     public PromptSettings Prompt { get; set; } = new();
+    /// <summary>Primavera P6 / Excel specialist mode (on by default in Bloqz Pilot; staging-safe).</summary>
+    public P6AgentSettings P6Agent { get; set; } = new();
 
     [JsonIgnore]
     public ProviderProfile? ActiveProfile =>
@@ -192,6 +194,11 @@ public sealed class UiSettings
     public bool ShowThinking { get; set; } = true;
     public bool ShowScreenshots { get; set; } = true;
     public bool StartWithWindows { get; set; }
+    /// <summary>
+    /// When true (default on Windows), Bloqz Pilot windows are excluded from OS screenshots and
+    /// screen recording so the agent never sees its own UI. Turn off to capture the app with Snipping Tool / Win+Shift+S.
+    /// </summary>
+    public bool ExcludeFromCapture { get; set; } = true;
     public double WindowWidth { get; set; } = 980;
     public double WindowHeight { get; set; } = 720;
     public double? WindowLeft { get; set; }

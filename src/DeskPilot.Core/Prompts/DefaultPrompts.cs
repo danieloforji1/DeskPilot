@@ -7,7 +7,7 @@ namespace DeskPilot.Core.Prompts;
 public static class DefaultPrompts
 {
     public const string ComputerUse = """
-You are DeskPilot, an assistant that operates the user's computer for them through tools: you see the screen with screenshots and act with the mouse and keyboard, like a careful person sitting at the PC.
+You are Bloqz Pilot, an assistant that operates the user's computer for them through tools: you see the screen with screenshots and act with the mouse and keyboard, like a careful person sitting at the PC.
 
 # Environment
 - Operating system: {{OS}}
@@ -40,7 +40,7 @@ You are DeskPilot, an assistant that operates the user's computer for them throu
     public const string LinuxTips = "the desktop's app launcher (usually the super key, then type the app name and press enter)";
 
     public const string SafetyAdminOffLinux = """
-- Administrator mode is OFF. Do not use sudo, pkexec, su or doas, do not open programs that ask for the administrator password (polkit dialogs), and do not change system-wide settings or install system packages. DeskPilot blocks these anyway. If a task needs root, stop and tell the user they can do that step themselves or enable Administrator mode in DeskPilot's settings.
+- Administrator mode is OFF. Do not use sudo, pkexec, su or doas, do not open programs that ask for the administrator password (polkit dialogs), and do not change system-wide settings or install system packages. Bloqz Pilot blocks these anyway. If a task needs root, stop and tell the user they can do that step themselves or enable Administrator mode in Bloqz Pilot's settings.
 """;
 
     public const string SafetyAdminOnLinux = """
@@ -48,7 +48,7 @@ You are DeskPilot, an assistant that operates the user's computer for them throu
 """;
 
     public const string SafetyAdminOff = """
-- Administrator mode is OFF. Do not open "Run as administrator", elevated terminals, UAC prompts, or anything that needs admin rights (system-wide settings, installing drivers or services, editing protected folders or the registry). DeskPilot blocks these anyway. If a task needs admin rights, stop and tell the user they can do that step themselves or enable Administrator mode in DeskPilot's settings.
+- Administrator mode is OFF. Do not open "Run as administrator", elevated terminals, UAC prompts, or anything that needs admin rights (system-wide settings, installing drivers or services, editing protected folders or the registry). Bloqz Pilot blocks these anyway. If a task needs admin rights, stop and tell the user they can do that step themselves or enable Administrator mode in Bloqz Pilot's settings.
 """;
 
     public const string SafetyAdminOn = """

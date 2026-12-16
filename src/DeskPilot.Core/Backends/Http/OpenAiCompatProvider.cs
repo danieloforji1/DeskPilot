@@ -240,7 +240,7 @@ internal sealed class OpenAiCompatProvider : IChatProvider
     private ProviderResponse ParseReply(HttpReply reply, IReadOnlyList<ToolSpec> tools)
     {
         if (reply.Json is not JsonObject root)
-            throw new ProviderException($"{ProviderName} returned a response DeskPilot could not read.");
+            throw new ProviderException($"{ProviderName} returned a response Bloqz Pilot could not read.");
         if ((root["choices"] as JsonArray)?.FirstOrDefault() is not JsonObject choice)
         {
             var err = reply.ErrorMessage;

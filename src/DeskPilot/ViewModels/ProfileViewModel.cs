@@ -288,7 +288,7 @@ public sealed class ProfileViewModel : SettingsBindableBase
             var name = ApiKeyEnvVar.Trim();
             if (name.Length == 0) return "Optional: the name of an environment variable that holds the key.";
             return string.IsNullOrWhiteSpace(_getEnvironmentVariable(name))
-                ? $"{name} is not set for DeskPilot."
+                ? $"{name} is not set for Bloqz Pilot."
                 : $"{name} is set; it is used when no key is saved.";
         }
     }

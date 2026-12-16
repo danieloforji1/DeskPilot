@@ -34,7 +34,7 @@ public sealed class McpProtocolHandler : IDisposable
     public const int InternalError = -32603;
 
     public const string DefaultInstructions =
-        "DeskPilot operates this Windows PC for the user. Call screenshot to see the screen, then act with the mouse, " +
+        "Bloqz Pilot operates this Windows PC for the user. Call screenshot to see the screen, then act with the mouse, " +
         "keyboard, window and UI Automation tools, one step at a time. Use coordinates exactly as the system prompt and " +
         "the screenshot text describe. Action tools return a fresh screenshot: check it before the next step. " +
         "If a tool result starts with STOPPED, stop calling tools and end the turn.";
@@ -309,7 +309,7 @@ public sealed class McpProtocolHandler : IDisposable
         {
             ["protocolVersion"] = version,
             ["capabilities"] = new JsonObject { ["tools"] = new JsonObject { ["listChanged"] = false } },
-            ["serverInfo"] = new JsonObject { ["name"] = _serverName, ["title"] = "DeskPilot", ["version"] = ServerVersion },
+            ["serverInfo"] = new JsonObject { ["name"] = _serverName, ["title"] = "Bloqz Pilot", ["version"] = ServerVersion },
             ["instructions"] = _instructions,
         };
     }

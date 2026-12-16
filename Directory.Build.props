@@ -4,10 +4,12 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <Version>1.1.0</Version>
-    <Product>DeskPilot</Product>
-    <Company>DeskPilot contributors</Company>
-    <Copyright>Copyright (c) DeskPilot contributors</Copyright>
-    <Authors>DeskPilot contributors</Authors>
+    <!-- User-facing product metadata. AssemblyName / project folders stay DeskPilot for compatibility. -->
+    <Product>Bloqz Pilot</Product>
+    <AssemblyTitle>Bloqz Pilot</AssemblyTitle>
+    <Company>Bloqz</Company>
+    <Copyright>Copyright (c) Bloqz</Copyright>
+    <Authors>Bloqz</Authors>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
     <NoWarn>$(NoWarn);CA1416</NoWarn>
   </PropertyGroup>

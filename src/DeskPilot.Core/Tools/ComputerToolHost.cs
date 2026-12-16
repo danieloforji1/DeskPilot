@@ -122,12 +122,12 @@ public sealed partial class ComputerToolHost : IToolHost
     private static string? DisabledReason(string tool, SafetySettings safety) => tool switch
     {
         "launch" when !safety.AllowAppLaunch =>
-            "The launch tool is turned off in DeskPilot settings (Safety: allow launching apps). Open apps another way, " +
+            "The launch tool is turned off in Bloqz Pilot settings (Safety: allow launching apps). Open apps another way, " +
             "for example press_keys \"win\", type_text the app name, then press_keys \"enter\".",
         "get_clipboard" or "set_clipboard" when !safety.AllowClipboard =>
-            "Clipboard access is turned off in DeskPilot settings (Safety: allow clipboard).",
+            "Clipboard access is turned off in Bloqz Pilot settings (Safety: allow clipboard).",
         "run_command" when !safety.AllowShellCommands =>
-            "Running shell commands is turned off in DeskPilot settings (Safety: allow shell commands). Use the desktop instead, or ask the user to enable it.",
+            "Running shell commands is turned off in Bloqz Pilot settings (Safety: allow shell commands). Use the desktop instead, or ask the user to enable it.",
         _ => null,
     };
 
@@ -216,7 +216,7 @@ public sealed partial class ComputerToolHost : IToolHost
         }
     }
 
-    private static ToolResult Blocked(string reason) => ToolResult.Error($"Blocked by DeskPilot safety: {reason}");
+    private static ToolResult Blocked(string reason) => ToolResult.Error($"Blocked by Bloqz Pilot safety: {reason}");
 
     /// <summary>Runs the safety guard and, when needed, the user confirmation. Returns null when the action may run.</summary>
     private async Task<ToolResult?> ApproveAsync(ProposedAction action, CancellationToken ct)
@@ -316,7 +316,7 @@ public sealed partial class ComputerToolHost : IToolHost
     }
 
     /// <summary>
-    /// Finds the window under a pointer target. DeskPilot's floating overlay is invisible in screenshots and
+    /// Finds the window under a pointer target. Bloqz Pilot's floating overlay is invisible in screenshots and
     /// steps aside when the observer says input is coming to its area, so when the overlay is what sits at the
     /// point, tell the observer first; the summary and the safety guard then see the real window underneath.
     /// </summary>
@@ -439,7 +439,7 @@ public sealed partial class ComputerToolHost : IToolHost
         }
         else if (fg.ProcessId == OwnProcessId)
         {
-            sb.Append("DeskPilot's own window is in front; use focus_window to bring the app you need forward.");
+            sb.Append("Bloqz Pilot's own window is in front; use focus_window to bring the app you need forward.");
         }
         else
         {

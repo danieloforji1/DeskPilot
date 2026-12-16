@@ -55,7 +55,7 @@ public abstract class StreamingTextItem : LogItem
 
 public sealed class AssistantTextItem : StreamingTextItem
 {
-    public override string ToPlainText() => "DeskPilot: " + Text;
+    public override string ToPlainText() => "Bloqz Pilot: " + Text;
 }
 
 public sealed class ThinkingItem : StreamingTextItem

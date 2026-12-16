@@ -320,7 +320,7 @@ public sealed class ClaudeCliBackend : IAgentBackend
             case ClaudeLineKind.Init:
                 if (!string.IsNullOrEmpty(parsed.Model)) _model = parsed.Model;
                 if (parsed.McpStatus is { } status && status != "connected")
-                    Log.Warn($"DeskPilot MCP server status in Claude Code: {status}");
+                    Log.Warn($"Bloqz Pilot MCP server status in Claude Code: {status}");
                 break;
             case ClaudeLineKind.Assistant:
                 if (!string.IsNullOrEmpty(parsed.Model)) _model = parsed.Model;
@@ -371,14 +371,14 @@ public sealed class ClaudeCliBackend : IAgentBackend
                 else
                 {
                     w.WriteString("behavior", "deny");
-                    w.WriteString("message", "DeskPilot only allows its own tools.");
+                    w.WriteString("message", "Bloqz Pilot only allows its own tools.");
                 }
                 w.WriteEndObject();
             });
         }
         else
         {
-            response = ClaudeCliCommand.BuildControlError(request.RequestId, $"DeskPilot does not handle '{request.Subtype}' requests.");
+            response = ClaudeCliCommand.BuildControlError(request.RequestId, $"Bloqz Pilot does not handle '{request.Subtype}' requests.");
         }
 
         try

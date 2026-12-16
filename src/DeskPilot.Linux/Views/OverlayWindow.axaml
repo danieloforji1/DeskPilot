@@ -3,7 +3,7 @@
         xmlns:vm="using:DeskPilot.Linux.ViewModels"
         x:Class="DeskPilot.Linux.Views.OverlayWindow"
         x:DataType="vm:OverlayViewModel"
-        Title="DeskPilot status"
+        Title="Bloqz Pilot status"
         Icon="avares://deskpilot/Assets/DeskPilot.png"
         Width="400" SizeToContent="Height"
         WindowDecorations="None" CanResize="False"
@@ -60,7 +60,7 @@
             <Button x:Name="StopButton" Grid.Column="2" Margin="12,0,0,0" Padding="14,4" MinHeight="30" VerticalAlignment="Center"
                     Classes="danger" Content="Stop" ClickMode="Press" Focusable="False"
                     Command="{Binding StopCommand}"
-                    ToolTip.Tip="Stop DeskPilot" AutomationProperties.Name="Stop DeskPilot" />
+                    ToolTip.Tip="Stop Bloqz Pilot" AutomationProperties.Name="Stop Bloqz Pilot" />
         </Grid>
     </Border>
 </Window>

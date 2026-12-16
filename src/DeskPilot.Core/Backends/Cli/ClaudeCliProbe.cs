@@ -63,14 +63,14 @@ public static partial class ClaudeCliProbe
     {
         var json = ExtractJsonObject(output);
         if (json == null)
-            return (null, "Login state unknown (this Claude Code version has no 'claude auth status'). If DeskPilot cannot connect, run 'claude auth login'.");
+            return (null, "Login state unknown (this Claude Code version has no 'claude auth status'). If Bloqz Pilot cannot connect, run 'claude auth login'.");
 
         try
         {
             using var doc = JsonDocument.Parse(json);
             var root = doc.RootElement;
             if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("loggedIn", out var li) || li.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
-                return (null, "Login state unknown. If DeskPilot cannot connect, run 'claude auth login'.");
+                return (null, "Login state unknown. If Bloqz Pilot cannot connect, run 'claude auth login'.");
 
             if (li.ValueKind == JsonValueKind.False) return (false, NotLoggedInDetail);
 
@@ -88,7 +88,7 @@ public static partial class ClaudeCliProbe
         }
         catch (JsonException)
         {
-            return (null, "Login state unknown. If DeskPilot cannot connect, run 'claude auth login'.");
+            return (null, "Login state unknown. If Bloqz Pilot cannot connect, run 'claude auth login'.");
         }
     }
 

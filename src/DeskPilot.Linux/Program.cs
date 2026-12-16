@@ -32,7 +32,7 @@ public static class Program
         {
             // No window can be opened at all, so the only place to say why is the terminal and the log.
             var message = DisplayFailureMessage(ex);
-            Log.Error("DeskPilot could not open a window", ex);
+            Log.Error("Bloqz Pilot could not open a window", ex);
             Console.Error.WriteLine(message);
             return 1;
         }
@@ -62,10 +62,10 @@ public static class Program
         bool wayland = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY"));
         bool x11 = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY"));
         var hint = wayland && !x11
-            ? "DeskPilot's window runs through Xwayland on Wayland desktops, and DISPLAY is not set. Enable Xwayland in your compositor (it is on by default in GNOME and KDE) and start DeskPilot again."
+            ? "Bloqz Pilot's window runs through Xwayland on Wayland desktops, and DISPLAY is not set. Enable Xwayland in your compositor (it is on by default in GNOME and KDE) and start Bloqz Pilot again."
             : !x11
-                ? "No graphical session was found (DISPLAY is not set). Start DeskPilot from your desktop session."
+                ? "No graphical session was found (DISPLAY is not set). Start Bloqz Pilot from your desktop session."
                 : $"The X display {Environment.GetEnvironmentVariable("DISPLAY")} could not be opened.";
-        return $"DeskPilot could not open a window: {ex.Message}\n{hint}";
+        return $"Bloqz Pilot could not open a window: {ex.Message}\n{hint}";
     }
 }

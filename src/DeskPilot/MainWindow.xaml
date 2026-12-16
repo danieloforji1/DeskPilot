@@ -4,7 +4,7 @@
         xmlns:vm="clr-namespace:DeskPilot.ViewModels"
         xmlns:svc="clr-namespace:DeskPilot.Services"
         xmlns:conv="clr-namespace:DeskPilot.Converters"
-        Title="DeskPilot"
+        Title="Bloqz Pilot"
         Width="980" Height="720" MinWidth="880" MinHeight="480"
         WindowStartupLocation="CenterScreen"
         Icon="/DeskPilot;component/Assets/DeskPilot.ico"
@@ -172,10 +172,10 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <Image Source="{StaticResource AppLogo}" Width="26" Height="26" Margin="0,1,12,0" VerticalAlignment="Top"
-                       RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="DeskPilot" />
+                       RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Bloqz Pilot" />
                 <RichTextBox Grid.Column="1" Style="{StaticResource MarkdownText}"
                              svc:MarkdownView.Text="{Binding Text}"
-                             AutomationProperties.Name="DeskPilot reply" />
+                             AutomationProperties.Name="Bloqz Pilot reply" />
             </Grid>
         </DataTemplate>
 
@@ -324,77 +324,35 @@
         </Grid.RowDefinitions>
 
         <!-- ============================================== Top bar -->
+        <!-- Dock Settings to the far right first so P6 Mode/Hub never push it off-screen. -->
         <Border Grid.Row="0" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="0,0,0,1" Padding="14,10">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" MinWidth="130" MaxWidth="230" />
-                    <ColumnDefinition Width="*" MinWidth="150" MaxWidth="270" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="0.1*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+            <DockPanel LastChildFill="True">
+                <Button DockPanel.Dock="Right" Margin="8,0,0,0" Style="{StaticResource IconButton}" Content="&#xE713;"
+                        Command="{Binding OpenSettingsCommand}"
+                        ToolTip="Settings (Ctrl+,)" AutomationProperties.Name="Settings" />
 
-                <ComboBox x:Name="ProfileBox" Grid.Column="0"
-                          ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" DisplayMemberPath="Name"
-                          IsEnabled="{Binding IsIdle}"
-                          ToolTip="Provider profile (add or edit profiles in Settings)"
-                          AutomationProperties.Name="Provider profile" />
-
-                <ComboBox x:Name="ModelBox" Grid.Column="1" Margin="8,0,0,0"
-                          IsEditable="True" IsTextSearchEnabled="False" TextSearch.TextPath="Id"
-                          ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel}"
-                          Text="{Binding ModelText, UpdateSourceTrigger=LostFocus}"
-                          PreviewKeyDown="OnModelBoxKeyDown"
-                          ToolTip="Model: pick one or type any model id the provider accepts"
-                          AutomationProperties.Name="Model">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate DataType="{x:Type vm:ModelOption}">
-                            <StackPanel>
-                                <TextBlock Text="{Binding Id}" FontSize="13" />
-                                <TextBlock Text="{Binding DisplayName}" FontSize="11" Foreground="{DynamicResource SubtleTextBrush}"
-                                           Visibility="{Binding HasDisplayName, Converter={StaticResource BoolToVis}}" />
-                                <TextBlock Text="{Binding Hints}" FontSize="11" Foreground="{DynamicResource MutedTextBrush}"
-                                           Visibility="{Binding HasHints, Converter={StaticResource BoolToVis}}" />
-                            </StackPanel>
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                </ComboBox>
-
-                <Button Grid.Column="2" Margin="2,0,0,0" Style="{StaticResource IconButton}" Content="&#xE72C;"
-                        Command="{Binding RefreshModelsCommand}"
-                        ToolTip="{Binding RefreshModelsTooltip}" AutomationProperties.Name="Refresh the model list" />
-
-                <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="Thinking" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}"
-                               VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <Border Style="{StaticResource SegmentedContainer}" AutomationProperties.Name="Thinking">
-                        <StackPanel Orientation="Horizontal">
-                            <RadioButton Style="{StaticResource SegmentedRadio}" GroupName="ThinkingMode" Content="Auto"
-                                         IsChecked="{Binding IsThinkingAuto}" ToolTip="Thinking: provider default"
-                                         AutomationProperties.Name="Thinking auto" />
-                            <RadioButton Style="{StaticResource SegmentedRadio}" GroupName="ThinkingMode" Content="On"
-                                         IsChecked="{Binding IsThinkingOn}" ToolTip="Thinking on: slower, more careful"
-                                         AutomationProperties.Name="Thinking on" />
-                            <RadioButton Style="{StaticResource SegmentedRadio}" GroupName="ThinkingMode" Content="Off"
-                                         IsChecked="{Binding IsThinkingOff}" ToolTip="Thinking off: fastest"
-                                         AutomationProperties.Name="Thinking off" />
-                        </StackPanel>
-                    </Border>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="8,0,0,0" VerticalAlignment="Center"
+                            Visibility="{Binding ShowP6Hub, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="Mode" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}"
+                               VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <ComboBox Width="100" ItemsSource="{Binding P6ExecutionModes}" SelectedItem="{Binding P6ExecutionMode}"
+                              ToolTip="P6 execution mode: Auto / Discovery / Skill / Turbo"
+                              AutomationProperties.Name="P6 execution mode" />
+                    <TextBlock Text="{Binding P6ModeLabel}" FontSize="11" Foreground="{DynamicResource SubtleTextBrush}"
+                               VerticalAlignment="Center" Margin="8,0,0,0" MaxWidth="120" TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding P6ModeLabel}" />
+                    <Button Margin="8,0,0,0" Style="{StaticResource IconButton}" Content="&#xE8FD;"
+                            Command="{Binding OpenP6HubCommand}"
+                            ToolTip="P6 Intelligence (Skills, Teach, Memory, Performance, Video)"
+                            AutomationProperties.Name="P6 Intelligence" />
+                    <Button Margin="4,0,0,0" Style="{StaticResource IconButton}" Content="&#xE7C3;"
+                            Command="{Binding OpenTeachModeCommand}"
+                            Visibility="{Binding ShowTeachMode, Converter={StaticResource BoolToVis}}"
+                            ToolTip="Teach Mode" AutomationProperties.Name="Teach Mode" />
                 </StackPanel>
 
-                <StackPanel Grid.Column="4" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="Effort" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}"
-                               VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <ComboBox Width="100" ItemsSource="{Binding Efforts}" SelectedItem="{Binding Effort}"
-                              ToolTip="Reasoning effort for models that support it"
-                              AutomationProperties.Name="Effort" />
-                </StackPanel>
-
-                <Border Grid.Column="6" Style="{StaticResource StatusPill}" VerticalAlignment="Center" Margin="12,0,0,0"
+                <Border DockPanel.Dock="Right" Style="{StaticResource StatusPill}" VerticalAlignment="Center" Margin="12,0,0,0"
                         AutomationProperties.Name="{Binding StatusText}" ToolTip="Agent status">
                     <StackPanel Orientation="Horizontal">
                         <Ellipse Width="7" Height="7" VerticalAlignment="Center"
@@ -403,10 +361,72 @@
                     </StackPanel>
                 </Border>
 
-                <Button Grid.Column="7" Margin="8,0,0,0" Style="{StaticResource IconButton}" Content="&#xE713;"
-                        Command="{Binding OpenSettingsCommand}"
-                        ToolTip="Settings (Ctrl+,)" AutomationProperties.Name="Settings" />
-            </Grid>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MinWidth="100" MaxWidth="230" />
+                        <ColumnDefinition Width="*" MinWidth="120" MaxWidth="270" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <ComboBox x:Name="ProfileBox" Grid.Column="0"
+                              ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" DisplayMemberPath="Name"
+                              IsEnabled="{Binding IsIdle}"
+                              ToolTip="Provider profile (add or edit profiles in Settings)"
+                              AutomationProperties.Name="Provider profile" />
+
+                    <ComboBox x:Name="ModelBox" Grid.Column="1" Margin="8,0,0,0"
+                              IsEditable="True" IsTextSearchEnabled="False" TextSearch.TextPath="Id"
+                              ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel}"
+                              Text="{Binding ModelText, UpdateSourceTrigger=LostFocus}"
+                              PreviewKeyDown="OnModelBoxKeyDown"
+                              ToolTip="Model: pick one or type any model id the provider accepts"
+                              AutomationProperties.Name="Model">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:ModelOption}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Id}" FontSize="13" />
+                                    <TextBlock Text="{Binding DisplayName}" FontSize="11" Foreground="{DynamicResource SubtleTextBrush}"
+                                               Visibility="{Binding HasDisplayName, Converter={StaticResource BoolToVis}}" />
+                                    <TextBlock Text="{Binding Hints}" FontSize="11" Foreground="{DynamicResource MutedTextBrush}"
+                                               Visibility="{Binding HasHints, Converter={StaticResource BoolToVis}}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <Button Grid.Column="2" Margin="2,0,0,0" Style="{StaticResource IconButton}" Content="&#xE72C;"
+                            Command="{Binding RefreshModelsCommand}"
+                            ToolTip="{Binding RefreshModelsTooltip}" AutomationProperties.Name="Refresh the model list" />
+
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Thinking" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}"
+                                   VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <Border Style="{StaticResource SegmentedContainer}" AutomationProperties.Name="Thinking">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton Style="{StaticResource SegmentedRadio}" GroupName="ThinkingMode" Content="Auto"
+                                             IsChecked="{Binding IsThinkingAuto}" ToolTip="Thinking: provider default"
+                                             AutomationProperties.Name="Thinking auto" />
+                                <RadioButton Style="{StaticResource SegmentedRadio}" GroupName="ThinkingMode" Content="On"
+                                             IsChecked="{Binding IsThinkingOn}" ToolTip="Thinking on: slower, more careful"
+                                             AutomationProperties.Name="Thinking on" />
+                                <RadioButton Style="{StaticResource SegmentedRadio}" GroupName="ThinkingMode" Content="Off"
+                                             IsChecked="{Binding IsThinkingOff}" ToolTip="Thinking off: fastest"
+                                             AutomationProperties.Name="Thinking off" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="4" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Effort" FontSize="12" Foreground="{DynamicResource SubtleTextBrush}"
+                                   VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <ComboBox Width="100" ItemsSource="{Binding Efforts}" SelectedItem="{Binding Effort}"
+                                  ToolTip="Reasoning effort for models that support it"
+                                  AutomationProperties.Name="Effort" />
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
         </Border>
 
         <!-- ============================================== Conversation -->
@@ -437,10 +457,10 @@
             <StackPanel x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="540" Margin="24"
                         Visibility="{Binding HasItems, Converter={StaticResource InverseBoolToVis}}">
                 <Image Source="{StaticResource AppLogo}" Width="56" Height="56" RenderOptions.BitmapScalingMode="HighQuality" />
-                <TextBlock Text="What should DeskPilot do?" FontSize="21" FontWeight="SemiBold"
+                <TextBlock Text="What should Bloqz Pilot do?" FontSize="21" FontWeight="SemiBold"
                            HorizontalAlignment="Center" Margin="0,16,0,6" />
                 <TextBlock Style="{StaticResource CaptionText}" FontSize="13" TextAlignment="Center"
-                           Text="Describe a task in plain words. DeskPilot looks at your screen and uses the mouse and keyboard to do it. You can take back control at any time." />
+                           Text="Describe a task in plain words. Bloqz Pilot looks at your screen and uses the mouse and keyboard to do it. You can take back control at any time." />
                 <TextBlock Text="{Binding StopHotkeyText}" FontSize="12" HorizontalAlignment="Center" Margin="0,8,0,0"
                            Foreground="{DynamicResource AccentHoverBrush}" />
                 <ItemsControl ItemsSource="{Binding Examples}" Margin="0,20,0,0" Focusable="False">
@@ -495,9 +515,9 @@
                              AcceptsReturn="True" TextWrapping="Wrap" MinHeight="44" MaxHeight="190"
                              VerticalScrollBarVisibility="Auto" SpellCheck.IsEnabled="True"
                              PreviewKeyDown="OnInputPreviewKeyDown"
-                             AutomationProperties.Name="Message to DeskPilot"
+                             AutomationProperties.Name="Message to Bloqz Pilot"
                              AutomationProperties.HelpText="Enter sends, Shift+Enter adds a new line" />
-                    <TextBlock Text="Tell DeskPilot what to do..." IsHitTestVisible="False" Margin="11,10,0,0" FontSize="14"
+                    <TextBlock Text="Tell Bloqz Pilot what to do..." IsHitTestVisible="False" Margin="11,10,0,0" FontSize="14"
                                Foreground="{DynamicResource MutedTextBrush}"
                                Visibility="{Binding InputText, Converter={StaticResource EmptyToVisible}}" />
 

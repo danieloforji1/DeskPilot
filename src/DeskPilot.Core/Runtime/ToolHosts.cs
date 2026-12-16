@@ -149,6 +149,10 @@ public static class ToolSummaries
                 "vault_read" => $"Read note {Clip(S("path"))}",
                 "vault_list" => $"List vault {Clip(S("folder"))}",
                 "vault_append" => $"Write to note {Clip(S("path"))}",
+                "skill_list" => "List skills",
+                "skill_plan" => $"Plan skill {Clip(S("skill_id"))}",
+                "skill_run" => $"Run skill {Clip(S("skill_id"))}",
+                "skill_route" => $"Route \"{Clip(S("message"))}\"",
                 _ => $"{name} {Clip(args.ValueKind == JsonValueKind.Undefined ? "" : args.GetRawText(), 80)}",
             };
         }

@@ -48,7 +48,7 @@ internal static class AcpLaunchBuilder
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 foreach (var f in tempFiles) TryDelete(f);
-                throw new AcpAgentException("DeskPilot could not write the agent's temporary files: " + ex.Message, ex);
+                throw new AcpAgentException("Bloqz Pilot could not write the agent's temporary files: " + ex.Message, ex);
             }
 
             env[GeminiSystemPromptVariable] = promptFile;
@@ -181,7 +181,7 @@ internal static class AcpLaunchBuilder
         systemPrompt.TrimEnd() + "\n\n" + ToolNamingNote(serverName) + "\n";
 
     public static string ToolNamingNote(string serverName) =>
-        $"# Tool names\nDeskPilot's tools reach you through an MCP server named \"{serverName}\", so their names may carry a prefix " +
+        $"# Tool names\nBloqz Pilot's tools reach you through an MCP server named \"{serverName}\", so their names may carry a prefix " +
         $"(for example mcp_{serverName}_screenshot or mcp__{serverName}__screenshot instead of screenshot). They are the tools described above; use only them to work on the computer.";
 
     /// <summary>
@@ -193,7 +193,7 @@ internal static class AcpLaunchBuilder
         var server = TomlString(serverName);
         return $"""
             # Written by DeskPilot for one Gemini CLI session and deleted afterwards.
-            # Only DeskPilot's own tools may run; Gemini CLI's built-in tools are switched off.
+            # Only Bloqz Pilot's own tools may run; Gemini CLI's built-in tools are switched off.
 
             [[rule]]
             toolName = "*"
@@ -205,7 +205,7 @@ internal static class AcpLaunchBuilder
             toolName = "*"
             decision = "deny"
             priority = 990
-            denyMessage = "Only DeskPilot's tools are available in this session."
+            denyMessage = "Only Bloqz Pilot's tools are available in this session."
 
             """;
     }

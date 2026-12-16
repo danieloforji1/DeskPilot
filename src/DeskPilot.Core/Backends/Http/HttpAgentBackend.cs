@@ -73,7 +73,7 @@ public sealed class HttpAgentBackend : IAgentBackend
         var p = context.Profile;
         var name = ProviderDisplayName(p);
         if (p.Kind is not (ProviderKind.AnthropicApi or ProviderKind.OpenAiCompatible or ProviderKind.Ollama))
-            throw new InvalidOperationException($"'{name}' is a {p.Kind} profile, which DeskPilot's HTTP backend cannot run.");
+            throw new InvalidOperationException($"'{name}' is a {p.Kind} profile, which Bloqz Pilot's HTTP backend cannot run.");
 
         string baseUrl = p.Kind switch
         {

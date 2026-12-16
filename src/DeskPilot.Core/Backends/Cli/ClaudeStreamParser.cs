@@ -135,9 +135,9 @@ internal static class ClaudeStreamParser
                         }
                     }
                     if (string.Equals(status, "pending", StringComparison.OrdinalIgnoreCase))
-                        events.Add(new StatusEvent("DeskPilot's tools are still connecting to Claude Code.", StatusLevel.Warning));
+                        events.Add(new StatusEvent("Bloqz Pilot's tools are still connecting to Claude Code.", StatusLevel.Warning));
                     else if (!string.Equals(status, "connected", StringComparison.OrdinalIgnoreCase))
-                        events.Add(new StatusEvent($"DeskPilot's tools did not connect to Claude Code: {status}", StatusLevel.Error));
+                        events.Add(new StatusEvent($"Bloqz Pilot's tools did not connect to Claude Code: {status}", StatusLevel.Error));
                 }
                 return new ClaudeStreamLine { Kind = ClaudeLineKind.Init, Model = Str(root, "model"), McpStatus = status, Subtype = subtype, Events = events };
             }

@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:svc="using:DeskPilot.Linux.Services"
         x:Class="DeskPilot.Linux.Views.StartupErrorWindow"
-        Title="DeskPilot could not start"
+        Title="Bloqz Pilot could not start"
         Icon="avares://deskpilot/Assets/DeskPilot.png"
         Width="620" SizeToContent="Height" MaxHeight="760" CanResize="False"
         WindowStartupLocation="CenterScreen"
@@ -14,7 +14,7 @@
                           HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
             <StackPanel Grid.Column="1" Margin="14,0,0,0">
-                <TextBlock Text="DeskPilot cannot control this desktop" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="Bloqz Pilot cannot control this desktop" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
                 <TextBlock Classes="caption" Margin="0,4,0,0" FontSize="13"
                            Text="The screen, mouse and keyboard services could not be set up for this session." />
             </StackPanel>

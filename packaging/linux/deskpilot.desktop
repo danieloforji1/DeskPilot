@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
-Name=DeskPilot
+Name=Bloqz Pilot
 GenericName=AI Computer Control
-Comment=Let an AI model use your computer: it sees the screen and works the mouse and keyboard
+Comment=Bloqz Pilot — AI computer use for your desktop (fork of DeskPilot). Sees the screen and works the mouse and keyboard.
 Exec=deskpilot
 Icon=deskpilot
 Terminal=false
 Categories=Utility;
-Keywords=AI;assistant;automation;Claude;agent;desktop;control;
+Keywords=AI;assistant;automation;Claude;agent;desktop;control;Bloqz;P6;
 StartupWMClass=deskpilot

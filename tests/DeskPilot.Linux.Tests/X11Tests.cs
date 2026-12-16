@@ -938,7 +938,7 @@ public sealed class X11DesktopTests : IDisposable
 
         var hotkey = X11GlobalHotkey.TryRegister(KeyCombo.Parse("ctrl+alt+f12"), () => { }, out var error);
         Assert.Null(hotkey);
-        Assert.Equal("Ctrl+Alt+F12 switches to virtual terminal 12 on X11, so DeskPilot would never see it; choose another combination such as Ctrl+Alt+X", error);
+        Assert.Equal("Ctrl+Alt+F12 switches to virtual terminal 12 on X11, so Bloqz Pilot would never see it; choose another combination such as Ctrl+Alt+X", error);
     }
 
     private void HotkeyRoundTrip(string text, string display)

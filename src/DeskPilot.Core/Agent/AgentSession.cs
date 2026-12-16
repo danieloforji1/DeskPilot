@@ -3,6 +3,7 @@ using DeskPilot.Core.Abstractions;
 using DeskPilot.Core.Backends.Acp;
 using DeskPilot.Core.Backends.Cli;
 using DeskPilot.Core.Backends.Http;
+using DeskPilot.Core.P6;
 using DeskPilot.Core.Prompts;
 using DeskPilot.Core.Runtime;
 using DeskPilot.Core.Safety;
@@ -19,7 +20,7 @@ namespace DeskPilot.Core.Agent;
 /// </summary>
 public sealed class AgentSession : IAgentSession
 {
-    internal const string BusyMessage = "DeskPilot is already working on a request";
+    internal const string BusyMessage = "Bloqz Pilot is already working on a request";
     internal const string NewConversationMessage = "Started a new conversation";
 
     private static readonly TimeSpan InterruptTimeout = TimeSpan.FromSeconds(10);
@@ -37,6 +38,7 @@ public sealed class AgentSession : IAgentSession
     private readonly ComputerToolHost? _computer;
     private readonly VaultToolHost? _vault;
     private readonly ObservedToolHost _tools;
+    private readonly P6AgentRuntime _p6;
     private readonly string? _toolInitError;
 
     // Held for the whole of a turn and for every backend replacement, so a backend is never
@@ -76,11 +78,12 @@ public sealed class AgentSession : IAgentSession
         _bridgeExePath = string.IsNullOrWhiteSpace(bridgeExePath) ? Environment.ProcessPath ?? "" : bridgeExePath;
         _backendFactory = backendFactory ?? CreateDefaultBackend;
         _hooks = hooks ?? new AgentSessionHooks();
+        _p6 = new P6AgentRuntime(() => _store.Current, confirmation, _control);
 
-        IToolHost inner;
+        IToolHost desktopTools;
         if (_hooks.Tools != null)
         {
-            inner = new GuardedToolHost(_hooks.Tools, "Injected");
+            desktopTools = new GuardedToolHost(_hooks.Tools, "Injected");
         }
         else
         {
@@ -92,7 +95,7 @@ public sealed class AgentSession : IAgentSession
             catch (Exception ex)
             {
                 Log.Error("The safety guard could not be created; every computer action will be denied", ex);
-                guard = new DenyAllSafetyGuard("DeskPilot's safety guard failed to start, so actions are disabled. Restart DeskPilot.");
+                guard = new DenyAllSafetyGuard("Bloqz Pilot's safety guard failed to start, so actions are disabled. Restart Bloqz Pilot.");
             }
 
             IToolHost computerTools;
@@ -120,9 +123,12 @@ public sealed class AgentSession : IAgentSession
                 vaultTools = new UnavailableToolHost("the vault tools could not start");
             }
 
-            inner = new CompositeToolHost(computerTools, vaultTools);
+            desktopTools = new CompositeToolHost(computerTools, vaultTools);
         }
 
+        // Mutation gate + recording + skill_* tools. skill_run executes through the guarded desktop host
+        // with no LLM between ops. Skill tools are empty until p6Agent.enabled.
+        var inner = _p6.WrapTools(desktopTools);
         _tools = new ObservedToolHost(inner, _control, () => _store.Current.Safety?.MaxStepsPerTurn ?? 80, Raise);
         _control.StopRequested += OnStopRequested;
 
@@ -147,6 +153,9 @@ public sealed class AgentSession : IAgentSession
 
     public string ActiveDescription => SessionConfig.DescribeProfile(_store.Current.ActiveProfile);
 
+    /// <summary>P6 specialist runtime (teach/compile/skills). Tools no-op when <c>p6Agent.enabled</c> is false.</summary>
+    public P6AgentRuntime P6 => _p6;
+
     /// <summary>The tools exactly as backends and the MCP server see them (observed, guarded).</summary>
     internal IToolHost Tools => _tools;
 
@@ -169,7 +178,7 @@ public sealed class AgentSession : IAgentSession
     public async Task<TurnResult> SendAsync(string message, CancellationToken ct = default)
     {
         message ??= "";
-        if (Volatile.Read(ref _disposed) != 0) return Rejected("DeskPilot is closing");
+        if (Volatile.Read(ref _disposed) != 0) return Rejected("Bloqz Pilot is closing");
         if (string.IsNullOrWhiteSpace(message)) return Rejected("Type a message first");
 
         lock (_stateGate)
@@ -205,13 +214,62 @@ public sealed class AgentSession : IAgentSession
             // Cancelling the caller's token is a stop like any other: tools are refused and the model is interrupted.
             if (ct.CanBeCanceled) callerStop = ct.Register(StopFromCallerToken);
 
+            // P6 mode: open memory DB, begin experience session, retrieve compact memories for the model.
+            string modelMessage = message;
+            TurnResult? turboResult = null;
             try
             {
-                await _backendGate.WaitAsync(linked.Token).ConfigureAwait(false);
-                gateHeld = true;
+                if (_p6.IsEnabled)
+                {
+                    modelMessage = await _p6.PrepareTurnAsync(message, linked.Token).ConfigureAwait(false);
+                    var mode = _p6.LastModeDecision;
+                    if (mode != null)
+                    {
+                        Raise(new StatusEvent(
+                            $"P6 mode: {DeskPilot.Core.P6.Skills.AgentExecutionModeFormat.Display(mode.Preferred)}→{DeskPilot.Core.P6.Skills.AgentExecutionModeFormat.Display(mode.Effective)} — {mode.Reason}"));
+                    }
+                    if (_store.Current.P6Agent?.RetrieveMemoryBeforeTask == true &&
+                        !string.Equals(modelMessage, message, StringComparison.Ordinal))
+                    {
+                        Raise(new StatusEvent("P6 memory: retrieved prior experiences for this task."));
+                    }
 
-                var (backend, failure) = await EnsureBackendAsync(settings, profile, sw, linked.Token).ConfigureAwait(false);
-                result = failure ?? await RunBackendTurnAsync(backend!, message, profile, sw, linked.Token).ConfigureAwait(false);
+                    // Turbo / Auto→Turbo: run verified skill locally with no LLM between ops (and no LLM turn).
+                    turboResult = await _p6.TryAutoExecuteAsync(_tools, linked.Token).ConfigureAwait(false);
+                    if (turboResult != null)
+                    {
+                        Raise(new AssistantTextEvent(turboResult.FinalText ?? turboResult.Error ?? "Turbo skill finished."));
+                        Raise(new StatusEvent(turboResult.Outcome == TurnOutcome.Completed
+                            ? "Turbo: skill completed without an LLM turn."
+                            : "Turbo: skill failed; see details above.",
+                            turboResult.Outcome == TurnOutcome.Completed ? StatusLevel.Info : StatusLevel.Warning));
+                    }
+                }
+            }
+            catch (OperationCanceledException) when (linked.IsCancellationRequested)
+            {
+                // Fall through to cancelled turn below.
+            }
+            catch (Exception ex)
+            {
+                Log.Warn($"P6 turn preparation failed: {ex.Message}");
+                modelMessage = message;
+            }
+
+            try
+            {
+                if (turboResult != null)
+                {
+                    result = turboResult;
+                }
+                else
+                {
+                    await _backendGate.WaitAsync(linked.Token).ConfigureAwait(false);
+                    gateHeld = true;
+
+                    var (backend, failure) = await EnsureBackendAsync(settings, profile, sw, linked.Token).ConfigureAwait(false);
+                    result = failure ?? await RunBackendTurnAsync(backend!, modelMessage, profile, sw, linked.Token).ConfigureAwait(false);
+                }
             }
             catch (OperationCanceledException) when (linked.IsCancellationRequested)
             {
@@ -233,6 +291,15 @@ public sealed class AgentSession : IAgentSession
             // Still holding the gate, so a NewConversation waiting on this turn announces itself after this event.
             Raise(new TurnCompletedEvent(result));
             LogTurn(message, profile, result, sw.Elapsed);
+            try
+            {
+                await _p6.OnTurnCompletedAsync(result, userStop: result.Outcome == TurnOutcome.Cancelled, linked?.Token ?? CancellationToken.None)
+                    .ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                Log.Warn($"P6 turn completion hook failed: {ex.Message}");
+            }
         }
         finally
         {
@@ -324,7 +391,7 @@ public sealed class AgentSession : IAgentSession
         if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
         try
         {
-            await StopAsync("DeskPilot is closing").ConfigureAwait(false);
+            await StopAsync("Bloqz Pilot is closing").ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -345,6 +412,14 @@ public sealed class AgentSession : IAgentSession
         }
 
         _control.StopRequested -= OnStopRequested;
+        try
+        {
+            await _p6.DisposeAsync().ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            Log.Warn($"Disposing P6 runtime failed: {ex.Message}");
+        }
     }
 
     // ---- turn internals ----
@@ -404,7 +479,8 @@ public sealed class AgentSession : IAgentSession
         {
             McpEndpointInfo? endpoint = backend.UsesMcp ? EnsureMcpEndpoint() : null;
             var prompt = PromptBuilder.Build(new PromptContext(
-                settings, profile, _tools.GetTools(), DescribeScreen(settings), vaultAvailable, DateTime.Now));
+                settings, profile, _tools.GetTools(), DescribeScreen(settings), vaultAvailable, DateTime.Now,
+                P6Overlay: _p6.BuildPromptOverlay(settings)));
             var context = new AgentBackendContext
             {
                 Settings = settings,

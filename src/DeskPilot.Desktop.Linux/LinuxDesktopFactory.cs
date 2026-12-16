@@ -10,7 +10,7 @@ namespace DeskPilot.Desktop.Linux;
 public static class LinuxDesktopFactory
 {
     internal const string NoSessionMessage =
-        "No graphical session found: DeskPilot needs an X11 or Wayland desktop (DISPLAY or WAYLAND_DISPLAY is not set).";
+        "No graphical session found: Bloqz Pilot needs an X11 or Wayland desktop (DISPLAY or WAYLAND_DISPLAY is not set).";
 
     /// <summary>
     /// The desktop services for the current session: X11 implementations under X11, Wayland implementations

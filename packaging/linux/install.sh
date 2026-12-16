@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs DeskPilot for the current user. No root, no sudo: everything goes into your home folder.
+# Installs Bloqz Pilot for the current user. No root, no sudo: everything goes into your home folder.
 #
 #   ~/.local/bin/deskpilot                                    the program
 #   ~/.local/share/applications/deskpilot.desktop             the menu entry (with the absolute program path)
@@ -206,10 +206,10 @@ check_wayland() {
         need "Screenshots, mouse and keyboard on $_name go through xdg-desktop-portal, which is not running. Install it with your desktop's backend. For mouse and keyboard, ydotool with ydotoold running also works." portal "$_backend"
       fi
       if [ "$_wd" = kde ] && ! have kdotool; then
-        hint "Optional: kdotool lets DeskPilot list and focus windows on KDE Plasma (cargo install kdotool, or the kdotool package from the AUR on Arch). Without it DeskPilot works from screenshots only."
+        hint "Optional: kdotool lets Bloqz Pilot list and focus windows on KDE Plasma (cargo install kdotool, or the kdotool package from the AUR on Arch). Without it Bloqz Pilot works from screenshots only."
       fi
       if [ "$_wd" = gnome ] && ! have_gnome_window_calls; then
-        hint "Optional: the GNOME Shell extension \"Window Calls\" (extensions.gnome.org) lets DeskPilot list and focus windows on GNOME. Without it DeskPilot works from screenshots only."
+        hint "Optional: the GNOME Shell extension \"Window Calls\" (extensions.gnome.org) lets Bloqz Pilot list and focus windows on GNOME. Without it Bloqz Pilot works from screenshots only."
       fi
       hint "The first screenshot shows a permission prompt from the desktop, and the first mouse or keyboard action asks once to allow remote control."
       ;;
@@ -218,7 +218,7 @@ check_wayland() {
   if ! have wl-copy || ! have wl-paste; then need "Clipboard access on Wayland needs wl-clipboard." wl-clipboard; fi
   # Not a DescribeMissingTools check: the app itself needs X11, so this only matters before it first runs.
   if [ -z "$(trim "${DISPLAY-}")" ]; then
-    hint "DeskPilot's own window uses X11 through Xwayland, and DISPLAY is not set in this session: enable Xwayland in your compositor."
+    hint "Bloqz Pilot's own window uses X11 through Xwayland, and DISPLAY is not set in this session: enable Xwayland in your compositor."
   fi
 }
 
@@ -263,7 +263,7 @@ report_session() {
 
   if ! have claude && [ ! -x "$HOME/.local/bin/claude" ] && [ ! -x "$HOME/.claude/local/claude" ]; then
     echo "Claude Code (the default model provider) was not found. Install it from https://claude.com/claude-code and"
-    echo "run 'claude' once to log in, or pick another provider in DeskPilot's settings."
+    echo "run 'claude' once to log in, or pick another provider in Bloqz Pilot's settings."
   fi
 }
 
@@ -305,7 +305,7 @@ case "${1-}" in
 esac
 
 if [ "$(id -u)" -eq 0 ]; then
-  echo "install.sh installs DeskPilot for one user into their home folder. Run it as that user, without sudo." >&2
+  echo "install.sh installs Bloqz Pilot for one user into their home folder. Run it as that user, without sudo." >&2
   exit 1
 fi
 
@@ -314,7 +314,7 @@ if [ $# -gt 0 ]; then
   [ -f "$program" ] || { echo "install.sh: $program is not a file." >&2; exit 1; }
 else
   program=$(find_program) || {
-    echo "install.sh: no deskpilot program next to this script. Run it from the extracted DeskPilot folder," >&2
+    echo "install.sh: no deskpilot program next to this script. Run it from the extracted Bloqz Pilot (DeskPilot) folder," >&2
     echo "or pass the program's path: ./install.sh path/to/deskpilot" >&2
     exit 1
   }
@@ -326,7 +326,7 @@ done
 
 mkdir -p "$bin_dir" "$apps_dir" "$icons_dir/256x256/apps" "$icons_dir/128x128/apps"
 
-# Copy then rename, so updating works while DeskPilot is running (no "text file busy").
+# Copy then rename, so updating works while Bloqz Pilot is running (no "text file busy").
 tmp="$bin_dir/.deskpilot.install.$$"
 trap 'rm -f "$tmp" "$apps_dir/.deskpilot.desktop.$$"' EXIT
 cp "$program" "$tmp"
@@ -363,7 +363,7 @@ if [ -f "$icons_dir/icon-theme.cache" ] && have gtk-update-icon-cache && gtk-upd
   refreshed="$refreshed gtk-update-icon-cache"
 fi
 
-echo "DeskPilot is installed for $(id -un):"
+echo "Bloqz Pilot is installed for $(id -un):"
 echo "  program     $bin_dir/deskpilot"
 echo "  menu entry  $apps_dir/deskpilot.desktop"
 echo "  icons       $icons"
@@ -373,6 +373,6 @@ case ":${PATH-}:" in
   *) echo "Start it from your app menu, or run: $bin_dir/deskpilot ($bin_dir is not on your PATH)" ;;
 esac
 echo "Settings are kept in $config_dir/DeskPilot and logs in $data_dir/DeskPilot/logs."
-echo "To remove DeskPilot again, run uninstall.sh."
+echo "To remove Bloqz Pilot again, run uninstall.sh."
 echo
 report_session

@@ -263,7 +263,7 @@ public class LinuxUiMainTests
         var text = log.ToPlainText();
         Assert.Contains("You: open the editor", text);
         Assert.Contains("> Open gedit (1.5s)  [error] not found", text);
-        Assert.Contains("DeskPilot: Done", text);
+        Assert.Contains("Bloqz Pilot: Done", text);
         Assert.Contains("--- Done  ·  1 step  ·  1.2k in / 30 out tokens  ·  $0.0021  ·  4.0s  ·  haiku", text);
     }
 
@@ -1304,7 +1304,7 @@ public class LinuxUiMainTests
         Assert.False(tray.IsStopEnabled);
         tray.SetState(AgentState.Running);
         Assert.True(tray.IsStopEnabled);
-        Assert.Equal("DeskPilot (working)", tray.ToolTipText);
+        Assert.Equal("Bloqz Pilot (working)", tray.ToolTipText);
         tray.SetState(AgentState.Idle);
         Assert.False(tray.IsStopEnabled);
         Assert.NotNull(TrayIconService.LoadAppIcon());
@@ -1469,7 +1469,7 @@ public class LinuxUiMainTests
             var deadline = DateTime.UtcNow.AddSeconds(60);
             while (DateTime.UtcNow < deadline && !first.Process.HasExited)
             {
-                var (exit, output) = RunTool("xdotool", "search", "--onlyvisible", "--name", "DeskPilot");
+                var (exit, output) = RunTool("xdotool", "search", "--onlyvisible", "--name", "Bloqz Pilot");
                 ids = output.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                     .Where(l => l.Length > 0 && l.All(char.IsDigit)).ToArray();
                 if (exit == 0 && ids.Length > 0) break;
@@ -1478,7 +1478,7 @@ public class LinuxUiMainTests
             Assert.False(first.Process.HasExited, "the app exited early: " + first.Output);
             Assert.True(ids.Length > 0, "no DeskPilot window appeared: " + first.Output);
             var titles = ids.Select(id => RunTool("xdotool", "getwindowname", id).Output.Trim()).ToList();
-            Assert.Contains(titles, t => t.Contains("DeskPilot", StringComparison.Ordinal));
+            Assert.Contains(titles, t => t.Contains("Bloqz Pilot", StringComparison.Ordinal));
 
             await Task.Delay(1500); // let it finish drawing for the snapshot
             SaveX11Snapshot("app-x11.png");

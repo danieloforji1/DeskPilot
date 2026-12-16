@@ -59,6 +59,24 @@ internal static class SessionConfig
         Add(prompt.CustomSystemPrompt);
         Add(prompt.UserInstructions);
 
+        var p6 = settings.P6Agent ?? new P6AgentSettings();
+        Add(p6.Enabled);
+        Add(p6.VaultPath?.Trim());
+        Add(p6.UseVaultSystemPrompt);
+        Add(p6.RetrieveMemoryBeforeTask);
+        Add(p6.RecordExperiences);
+        Add(p6.AutoApproveMutations);
+        Add(p6.RequireScopedApprovalForMutations);
+        Add(p6.AutoCloneVault);
+        Add(p6.MaxMemoryHits);
+        Add(p6.MemoryDbPath?.Trim());
+        Add(p6.DefaultApplication);
+        Add(p6.SkillRunnerEnabled);
+        Add(p6.SkillRegistryPath?.Trim());
+        Add(p6.AllowStagingSkillOps);
+        Add(p6.SkillRunnerRequireVerified);
+        Add(p6.SuggestRoutedSkills);
+
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString())));
     }
 

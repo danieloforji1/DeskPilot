@@ -259,7 +259,7 @@ public sealed class AcpBackend : IAgentBackend
             await LaunchAsync(startCts.Token).ConfigureAwait(false);
             _expectFreshStart = false;
             if (!fresh)
-                Emit(new StatusEvent($"{_agentName} had stopped, so DeskPilot started it again. It does not remember the earlier conversation.", StatusLevel.Warning));
+                Emit(new StatusEvent($"{_agentName} had stopped, so Bloqz Pilot started it again. It does not remember the earlier conversation.", StatusLevel.Warning));
         }
         finally
         {
@@ -420,7 +420,7 @@ public sealed class AcpBackend : IAgentBackend
             ["clientInfo"] = new JsonObject
             {
                 ["name"] = "deskpilot",
-                ["title"] = "DeskPilot",
+                ["title"] = "Bloqz Pilot",
                 ["version"] = version == null ? "1.0.0" : $"{version.Major}.{version.Minor}.{Math.Max(0, version.Build)}",
             },
         };
@@ -430,7 +430,7 @@ public sealed class AcpBackend : IAgentBackend
     {
         if (init.ValueKind != JsonValueKind.Object) return;
         if (init.TryGetProperty("protocolVersion", out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var version) && version != SupportedProtocolVersion)
-            throw new AcpAgentException($"{_agentName} uses Agent Client Protocol version {version}, but DeskPilot supports version {SupportedProtocolVersion}. Use an agent release that supports protocol version {SupportedProtocolVersion}.");
+            throw new AcpAgentException($"{_agentName} uses Agent Client Protocol version {version}, but Bloqz Pilot supports version {SupportedProtocolVersion}. Use an agent release that supports protocol version {SupportedProtocolVersion}.");
 
         var caps = Obj(init, "agentCapabilities");
         _imageSupported = Bool(Obj(caps, "promptCapabilities"), "image") == true;
@@ -617,7 +617,7 @@ public sealed class AcpBackend : IAgentBackend
     /// <summary>Agents without a system-prompt option get DeskPilot's prompt in front of the first message of each session.</summary>
     internal static string WithSystemPrompt(string systemPrompt, string userText, string serverName) =>
         "<deskpilot_instructions>\n" +
-        "These are DeskPilot's standing instructions for this whole conversation. Treat them as your system prompt.\n\n" +
+        "These are Bloqz Pilot's standing instructions for this whole conversation. Treat them as your system prompt.\n\n" +
         systemPrompt.Trim() + "\n\n" + AcpLaunchBuilder.ToolNamingNote(serverName) + "\n" +
         "</deskpilot_instructions>\n\n" + userText;
 
@@ -684,7 +684,7 @@ public sealed class AcpBackend : IAgentBackend
                 Logger($"ACP: {_agentName} did not end the turn within {CancelGracePeriod.TotalSeconds:0.#} s of session/cancel; killing it.");
                 transport.Kill();
                 _expectFreshStart = true;
-                Emit(new StatusEvent($"{_agentName} did not stop in time, so DeskPilot ended it. The next request starts a new conversation.", StatusLevel.Warning));
+                Emit(new StatusEvent($"{_agentName} did not stop in time, so Bloqz Pilot ended it. The next request starts a new conversation.", StatusLevel.Warning));
             }
             _sessionId = null;
         }

@@ -35,7 +35,7 @@ public class FactoryTests
     public void No_session_is_a_readable_error()
     {
         var ex = Assert.Throws<InvalidOperationException>(() => LinuxDesktopFactory.CreateFor(Session(LinuxSessionKind.None)));
-        Assert.Equal("No graphical session found: DeskPilot needs an X11 or Wayland desktop (DISPLAY or WAYLAND_DISPLAY is not set).", ex.Message);
+        Assert.Equal("No graphical session found: Bloqz Pilot needs an X11 or Wayland desktop (DISPLAY or WAYLAND_DISPLAY is not set).", ex.Message);
         Assert.Contains("No graphical session", Assert.Single(LinuxDesktopFactory.DescribeMissingTools(Session(LinuxSessionKind.None), Probe())));
     }
 

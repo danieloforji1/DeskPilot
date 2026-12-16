@@ -5,7 +5,7 @@
         xmlns:ctl="using:DeskPilot.Linux.Controls"
         x:Class="DeskPilot.Linux.MainWindow"
         x:DataType="vm:MainViewModel"
-        Title="DeskPilot"
+        Title="Bloqz Pilot"
         Icon="avares://deskpilot/Assets/DeskPilot.png"
         Width="980" Height="720" MinWidth="760" MinHeight="480"
         WindowStartupLocation="CenterScreen"
@@ -300,9 +300,9 @@
                             <Grid MaxWidth="860" Margin="0,8,0,4" ColumnDefinitions="Auto,*">
                                 <Image Source="avares://deskpilot/Assets/DeskPilot.png" Width="26" Height="26" Margin="0,1,12,0"
                                        VerticalAlignment="Top" RenderOptions.BitmapInterpolationMode="HighQuality"
-                                       AutomationProperties.Name="DeskPilot" />
+                                       AutomationProperties.Name="Bloqz Pilot" />
                                 <ctl:MarkdownView Grid.Column="1" Markdown="{Binding Text}" TextElement.FontSize="14"
-                                                  AutomationProperties.Name="DeskPilot reply" />
+                                                  AutomationProperties.Name="Bloqz Pilot reply" />
                             </Grid>
                         </DataTemplate>
 
@@ -394,10 +394,10 @@
                         IsVisible="{Binding IsEmpty}">
                 <Image Source="avares://deskpilot/Assets/DeskPilot.png" Width="56" Height="56"
                        RenderOptions.BitmapInterpolationMode="HighQuality" />
-                <TextBlock Text="What should DeskPilot do?" FontSize="21" FontWeight="SemiBold"
+                <TextBlock Text="What should Bloqz Pilot do?" FontSize="21" FontWeight="SemiBold"
                            HorizontalAlignment="Center" Margin="0,16,0,6" />
                 <TextBlock Classes="caption" FontSize="13" TextAlignment="Center"
-                           Text="Describe a task in plain words. DeskPilot looks at your screen and uses the mouse and keyboard to do it. You can take back control at any time." />
+                           Text="Describe a task in plain words. Bloqz Pilot looks at your screen and uses the mouse and keyboard to do it. You can take back control at any time." />
                 <TextBlock Text="{Binding StopHotkeyText}" FontSize="12" HorizontalAlignment="Center" Margin="0,8,0,0"
                            Foreground="{DynamicResource AccentHoverBrush}" />
                 <ItemsControl ItemsSource="{Binding Examples}" Margin="0,20,0,0" Focusable="False">
@@ -429,8 +429,8 @@
                     <TextBox x:Name="InputBox" Classes="composer"
                              Text="{Binding InputText}"
                              AcceptsReturn="True" TextWrapping="Wrap" MinHeight="44" MaxHeight="190"
-                             PlaceholderText="Tell DeskPilot what to do..."
-                             AutomationProperties.Name="Message to DeskPilot"
+                             PlaceholderText="Tell Bloqz Pilot what to do..."
+                             AutomationProperties.Name="Message to Bloqz Pilot"
                              AutomationProperties.HelpText="Enter sends, Shift+Enter adds a new line" />
 
                     <Button x:Name="SendButton" Grid.Column="1" Width="40" Height="40" MinHeight="0" Margin="6,2,2,2" Padding="0"

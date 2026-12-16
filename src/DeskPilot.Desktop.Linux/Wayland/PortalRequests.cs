@@ -215,7 +215,7 @@ internal sealed class PortalRemoteDesktop
             var started = await _bus.RequestAsync(Start(session, PortalNames.NewToken()), ApprovalTimeout, ct).ConfigureAwait(false);
             if (started.Code != 0)
                 throw new InvalidOperationException(PortalNames.DescribeFailure("Remote control of the desktop", started.Code) +
-                                                    " Approve DeskPilot in the dialog that asks to control the screen.");
+                                                    " Approve Bloqz Pilot in the dialog that asks to control the screen.");
 
             Streams = ParseStreams(started);
             Devices = started.Results.TryGetValue("devices", out var d) && d is uint u ? u : 0;

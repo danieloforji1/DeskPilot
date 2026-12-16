@@ -21,18 +21,18 @@ public sealed class TrayIconService : IDisposable
     public TrayIconService()
     {
         var menu = new NativeMenu();
-        menu.Add(Item("Show DeskPilot", () => ShowRequested?.Invoke()));
+        menu.Add(Item("Show Bloqz Pilot", () => ShowRequested?.Invoke()));
         _stopItem = Item("Stop the current task", () => StopRequested?.Invoke());
         _stopItem.IsEnabled = false;
         menu.Add(_stopItem);
         menu.Add(Item("Settings", () => SettingsRequested?.Invoke()));
         menu.Add(new NativeMenuItemSeparator());
-        menu.Add(Item("Exit DeskPilot", () => ExitRequested?.Invoke()));
+        menu.Add(Item("Exit Bloqz Pilot", () => ExitRequested?.Invoke()));
 
         _trayIcon = new TrayIcon
         {
             Icon = LoadAppIcon(),
-            ToolTipText = "DeskPilot",
+            ToolTipText = "Bloqz Pilot",
             Menu = menu,
             IsVisible = true,
         };
@@ -69,7 +69,7 @@ public sealed class TrayIconService : IDisposable
             AgentState.Error => "error",
             _ => "idle",
         };
-        _trayIcon.ToolTipText = $"DeskPilot ({label})";
+        _trayIcon.ToolTipText = $"Bloqz Pilot ({label})";
     }
 
     /// <summary>The app icon, or null when it cannot be loaded.</summary>

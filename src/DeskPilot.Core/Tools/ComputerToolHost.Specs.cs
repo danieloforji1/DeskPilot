@@ -22,7 +22,7 @@ public sealed partial class ComputerToolHost
 
         string coords = normalized
             ? "Coordinates are on a 0-1000 scale across the full screenshot on both axes (0,0 = top-left corner, 1000,1000 = bottom-right corner), whatever the real resolution."
-            : "Coordinates are pixels of the full screenshot image you were shown (0,0 = top-left corner), not physical screen pixels; DeskPilot converts them.";
+            : "Coordinates are pixels of the full screenshot image you were shown (0,0 = top-left corner), not physical screen pixels; Bloqz Pilot converts them.";
         string after = !s.Screen.ScreenshotAfterAction
             ? " Returns a short text result; call screenshot to see the effect."
             : vision
@@ -36,7 +36,7 @@ public sealed partial class ComputerToolHost
         {
             Spec("screenshot",
                 vision
-                    ? "Take a screenshot of the screen DeskPilot controls. Returns the image plus one line with its size, the active window and the mouse position. " + coords
+                    ? "Take a screenshot of the screen Bloqz Pilot controls. Returns the image plus one line with its size, the active window and the mouse position. " + coords
                     : "Describe the screen as text (this model cannot see images): the open windows and the interactive UI elements of the active window, with center coordinates you can click. " + coords,
                 Schema()),
 

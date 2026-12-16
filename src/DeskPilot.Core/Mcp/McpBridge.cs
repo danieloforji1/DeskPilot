@@ -17,7 +17,7 @@ public static class McpBridge
     public const int ExitBadArguments = 2;
     public const int ExitCannotConnect = 3;
 
-    public const string NotRunningMessage = "DeskPilot is not running or this session has ended.";
+    public const string NotRunningMessage = "Bloqz Pilot is not running or this session has ended.";
 
     internal static readonly TimeSpan DefaultConnectTimeout = TimeSpan.FromSeconds(10);
     private const int BufferSize = 64 * 1024;
@@ -105,7 +105,7 @@ public static class McpBridge
             stop.Cancel();
 
             if (first == down && !ct.IsCancellationRequested)
-                WriteLine(stderr, "DeskPilot closed the connection.");
+                WriteLine(stderr, "Bloqz Pilot closed the connection.");
 
             // stdin reads on a real handle ignore cancellation, so only wait for the pipe side.
             if (first == up)

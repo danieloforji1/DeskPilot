@@ -58,6 +58,7 @@ public sealed class SettingsViewModel : SettingsBindableBase, IDisposable
     public const string SectionModels = "models";
     public const string SectionInstructions = "instructions";
     public const string SectionVault = "vault";
+    public const string SectionP6 = "p6";
     public const string SectionSafety = "safety";
     public const string SectionScreen = "screen";
     public const string SectionInterface = "interface";
@@ -79,6 +80,7 @@ public sealed class SettingsViewModel : SettingsBindableBase, IDisposable
         new SettingsSectionItem(SectionModels, "Models & providers", "Profiles, API keys, model choice"),
         new SettingsSectionItem(SectionInstructions, "Your instructions", "Standing instructions for every request"),
         new SettingsSectionItem(SectionVault, "Vault", "Optional notes folder"),
+        new SettingsSectionItem(SectionP6, "P6 agent", "Primavera P6 / Excel specialist (on by default)"),
         new SettingsSectionItem(SectionSafety, "Safety", "Administrator mode, confirmations, limits"),
         new SettingsSectionItem(SectionScreen, "Screen", "Monitors, screenshots, coordinates"),
         new SettingsSectionItem(SectionInterface, "Interface", "Overlay, stop hotkey, startup"),
@@ -646,6 +648,121 @@ public sealed class SettingsViewModel : SettingsBindableBase, IDisposable
         set => Through(Settings.Safety.DryRun, value, v => Settings.Safety.DryRun = v);
     }
 
+    // ---- P6 agent (first-class section; on by default) ----
+
+    public bool P6AgentEnabled
+    {
+        get => Settings.P6Agent.Enabled;
+        set => Through(Settings.P6Agent.Enabled, value, v => Settings.P6Agent.Enabled = v);
+    }
+
+    public string P6VaultPath
+    {
+        get => Settings.P6Agent.VaultPath;
+        set
+        {
+            if (Through(Settings.P6Agent.VaultPath, value ?? "", v => Settings.P6Agent.VaultPath = v))
+                Raise(nameof(P6VaultStatus));
+        }
+    }
+
+    public string P6VaultStatus
+    {
+        get
+        {
+            if (DeskPilot.Core.P6.P6VaultLocator.TryResolve(Settings, out var root, out var reason))
+                return "Using vault: " + root;
+            return reason;
+        }
+    }
+
+    public bool P6SkillRunnerEnabled
+    {
+        get => Settings.P6Agent.SkillRunnerEnabled;
+        set => Through(Settings.P6Agent.SkillRunnerEnabled, value, v => Settings.P6Agent.SkillRunnerEnabled = v);
+    }
+
+    public bool P6AllowStagingSkillOps
+    {
+        get => Settings.P6Agent.AllowStagingSkillOps;
+        set => Through(Settings.P6Agent.AllowStagingSkillOps, value, v => Settings.P6Agent.AllowStagingSkillOps = v);
+    }
+
+    public bool P6TeachModeEnabled
+    {
+        get => Settings.P6Agent.TeachModeEnabled;
+        set => Through(Settings.P6Agent.TeachModeEnabled, value, v => Settings.P6Agent.TeachModeEnabled = v);
+    }
+
+    public bool P6TeachUserCaptureEnabled
+    {
+        get => Settings.P6Agent.TeachUserCaptureEnabled;
+        set => Through(Settings.P6Agent.TeachUserCaptureEnabled, value, v => Settings.P6Agent.TeachUserCaptureEnabled = v);
+    }
+
+    public bool P6TeachAiRefineEnabled
+    {
+        get => Settings.P6Agent.TeachAiRefineEnabled;
+        set => Through(Settings.P6Agent.TeachAiRefineEnabled, value, v => Settings.P6Agent.TeachAiRefineEnabled = v);
+    }
+
+    public bool P6VideoLearningEnabled
+    {
+        get => Settings.P6Agent.VideoLearningEnabled;
+        set => Through(Settings.P6Agent.VideoLearningEnabled, value, v => Settings.P6Agent.VideoLearningEnabled = v);
+    }
+
+    public bool P6PerformanceUiEnabled
+    {
+        get => Settings.P6Agent.PerformanceUiEnabled;
+        set => Through(Settings.P6Agent.PerformanceUiEnabled, value, v => Settings.P6Agent.PerformanceUiEnabled = v);
+    }
+
+    public static IReadOnlyList<string> P6ExecutionModeChoices { get; } = new[] { "auto", "discovery", "skill", "turbo" };
+
+    public string P6ExecutionMode
+    {
+        get => string.IsNullOrWhiteSpace(Settings.P6Agent.ExecutionMode) ? "auto" : Settings.P6Agent.ExecutionMode;
+        set => Through(Settings.P6Agent.ExecutionMode, value ?? "auto", v => Settings.P6Agent.ExecutionMode = v);
+    }
+
+    public bool P6AutoExecuteRoutedSkills
+    {
+        get => Settings.P6Agent.AutoExecuteRoutedSkills;
+        set => Through(Settings.P6Agent.AutoExecuteRoutedSkills, value, v => Settings.P6Agent.AutoExecuteRoutedSkills = v);
+    }
+
+    public bool P6RecordExperiences
+    {
+        get => Settings.P6Agent.RecordExperiences;
+        set => Through(Settings.P6Agent.RecordExperiences, value, v => Settings.P6Agent.RecordExperiences = v);
+    }
+
+    public bool P6AutoApproveMutations
+    {
+        get => Settings.P6Agent.AutoApproveMutations;
+        set
+        {
+            if (Through(Settings.P6Agent.AutoApproveMutations, value, v => Settings.P6Agent.AutoApproveMutations = v))
+            {
+                Settings.P6Agent.RequireScopedApprovalForMutations = !value;
+                Raise(nameof(P6RequireScopedApproval));
+            }
+        }
+    }
+
+    public bool P6RequireScopedApproval
+    {
+        get => !Settings.P6Agent.AutoApproveMutations;
+        set => P6AutoApproveMutations = !value;
+    }
+
+    public bool P6AutoCloneVault
+    {
+        get => Settings.P6Agent.AutoCloneVault;
+        set => Through(Settings.P6Agent.AutoCloneVault, value, v => Settings.P6Agent.AutoCloneVault = v);
+    }
+
     public bool FailsafeCorner
     {
         get => Settings.Safety.FailsafeCorner;
@@ -775,6 +892,12 @@ public sealed class SettingsViewModel : SettingsBindableBase, IDisposable
     {
         get => Settings.Ui.MinimizeWhileWorking;
         set => Through(Settings.Ui.MinimizeWhileWorking, value, v => Settings.Ui.MinimizeWhileWorking = v);
+    }
+
+    public bool ExcludeFromCapture
+    {
+        get => Settings.Ui.ExcludeFromCapture;
+        set => Through(Settings.Ui.ExcludeFromCapture, value, v => Settings.Ui.ExcludeFromCapture = v);
     }
 
     public bool ShowOverlay
@@ -911,7 +1034,7 @@ public sealed class SettingsViewModel : SettingsBindableBase, IDisposable
     }
 
     public string PromptStatus => string.IsNullOrWhiteSpace(CustomSystemPrompt)
-        ? "Empty: DeskPilot uses its built-in prompt."
+        ? "Empty: Bloqz Pilot uses its built-in prompt."
         : $"Custom prompt, {CustomSystemPrompt.Length.ToString("N0", CultureInfo.InvariantCulture)} characters. Clear it to go back to the built-in prompt.";
 
     public IReadOnlyList<SettingsPlaceholderItem> Placeholders { get; }

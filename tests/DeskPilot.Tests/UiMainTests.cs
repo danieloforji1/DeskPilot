@@ -250,7 +250,7 @@ public sealed class UiMainTests : IDisposable
 
         var text = log.ToPlainText();
         Assert.Contains("You: hello", text);
-        Assert.Contains("DeskPilot: Hi there", text);
+        Assert.Contains("Bloqz Pilot: Hi there", text);
         Assert.Contains("> Type \"x\"", text);
         Assert.Contains("[warning] careful", text);
         Assert.Contains("--- Done", text);
@@ -656,7 +656,7 @@ public sealed class UiMainTests : IDisposable
         ui.RunAll();
         Assert.True(vm.CopyLogCommand.CanExecute(null));
         vm.CopyLogCommand.Execute(null);
-        Assert.Contains("DeskPilot: visible text", copied);
+        Assert.Contains("Bloqz Pilot: visible text", copied);
     }
 
     [Fact]

@@ -66,7 +66,7 @@ public sealed unsafe class X11GlobalHotkey : IDisposable
 
             if (combo.Has("ctrl") && combo.Has("alt") && ServerAction(keymap.GetAll(choice.Value.Keycode)) is { } action)
             {
-                error = $"{name} {action} on X11, so DeskPilot would never see it; choose another combination such as Ctrl+Alt+X";
+                error = $"{name} {action} on X11, so Bloqz Pilot would never see it; choose another combination such as Ctrl+Alt+X";
                 Close(display);
                 return null;
             }

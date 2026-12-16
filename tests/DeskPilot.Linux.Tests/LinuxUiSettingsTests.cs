@@ -1475,7 +1475,7 @@ public class LinuxUiSettingsTests
             var text = File.ReadAllText(autostart.FilePath);
             Assert.StartsWith("[Desktop Entry]\n", text);
             Assert.Contains("\nType=Application\n", text);
-            Assert.Contains("\nName=DeskPilot\n", text);
+            Assert.Contains("\nName=Bloqz Pilot\n", text);
             Assert.Contains("\nExec=\"/opt/DeskPilot/deskpilot\" --minimized\n", text);
             Assert.Contains("\nTerminal=false\n", text);
             Assert.DoesNotContain("\r", text);
@@ -1748,8 +1748,8 @@ public class LinuxUiSettingsTests
         Assert.Null(settings.DataContext);
         Assert.Null(welcome.ViewModel);
         Assert.Equal("", preview.Prompt);
-        Assert.Equal("DeskPilot settings", settings.Title);
-        Assert.Equal("Welcome to DeskPilot", welcome.Title);
+        Assert.Equal("Bloqz Pilot settings", settings.Title);
+        Assert.Equal("Welcome to Bloqz Pilot", welcome.Title);
     }
 
     [AvaloniaFact]
@@ -2351,7 +2351,7 @@ public class LinuxUiSettingsTests
             var window = new WelcomeWindow(store, MakeReport(), Array.Empty<string>(), X11Session);
             var result = window.ShowDialog<bool>(owner);
             Pump();
-            Assert.Contains(All<TextBlock>(window), t => t.IsEffectivelyVisible && t.Text == "Everything DeskPilot needs for this session is installed.");
+            Assert.Contains(All<TextBlock>(window), t => t.IsEffectivelyVisible && t.Text == "Everything Bloqz Pilot needs for this session is installed.");
             var getStarted = All<Button>(window).Single(b => (b.Content as string) == "Get started");
             getStarted.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Pump();

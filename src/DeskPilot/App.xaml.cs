@@ -71,10 +71,11 @@ public partial class App : Application
     {
         try
         {
-            Log.Info($"DeskPilot {typeof(App).Assembly.GetName().Version} starting");
+            Log.Info($"Bloqz Pilot {typeof(App).Assembly.GetName().Version} starting");
             bool startMinimized = args.Any(a => string.Equals(a, MinimizedSwitch, StringComparison.OrdinalIgnoreCase));
 
             _store = new SettingsStore();
+            NativeUi.ExcludeOwnWindowsFromCapture = _store.Current.Ui.ExcludeFromCapture;
             var desktop = DesktopFactory.CreateDefault();
             _overlay = new OverlayController(Dispatcher, _store);
             var confirmation = new WpfUserConfirmation(Dispatcher);
@@ -107,6 +108,16 @@ public partial class App : Application
                 _viewModel.Conversation.AddStatus(_store.LoadError, StatusLevel.Warning);
             }
 
+            if (_store.EnsureP6Vault(out var vaultDetail))
+                Log.Info(vaultDetail);
+            else if (_store.Current.P6Agent?.Enabled == true)
+            {
+                Log.Warn(vaultDetail);
+                _viewModel.Conversation.AddStatus(
+                    "P6 vault not ready: " + vaultDetail + " Runtime skills still work; set Settings → P6 agent → vault path or BLOQZ_P6_VAULT.",
+                    StatusLevel.Warning);
+            }
+
             if (!startMinimized) ShowMainWindow();
 
             if (!_store.Current.FirstRunCompleted) await RunFirstRunAsync(detector);
@@ -115,8 +126,8 @@ public partial class App : Application
         {
             Log.Error("Startup failed", ex);
             MessageBox.Show(
-                $"DeskPilot could not start.\n\n{ex.Message}\n\nDetails are in the log file:\n{Log.FilePath}",
-                "DeskPilot", MessageBoxButton.OK, MessageBoxImage.Error);
+                $"Bloqz Pilot could not start.\n\n{ex.Message}\n\nDetails are in the log file:\n{Log.FilePath}",
+                "Bloqz Pilot", MessageBoxButton.OK, MessageBoxImage.Error);
             await ExitAsync(askIfBusy: false);
         }
     }
@@ -187,7 +198,7 @@ public partial class App : Application
     {
         if (_trayHintShown) return;
         _trayHintShown = true;
-        _tray?.ShowBalloon("DeskPilot is still running", "Double-click the tray icon to open it again. Use Exit in its menu to quit.");
+        _tray?.ShowBalloon("Bloqz Pilot is still running", "Double-click the tray icon to open it again. Use Exit in its menu to quit.");
     }
 
     private TrayIconService? CreateTray()
@@ -239,7 +250,18 @@ public partial class App : Application
     {
         if (_exiting || _store == null) return;
         if (!string.Equals(_store.Current.Ui.StopHotkey, _registeredHotkey, StringComparison.Ordinal)) RegisterStopHotkey();
+        SyncCaptureExclusion();
         _overlay?.ApplySettings();
+    }
+
+    /// <summary>Keeps Win32 capture affinity in sync with Settings → Interface.</summary>
+    private void SyncCaptureExclusion()
+    {
+        if (_store == null) return;
+        NativeUi.ExcludeOwnWindowsFromCapture = _store.Current.Ui.ExcludeFromCapture;
+        if (_main != null) NativeUi.ApplyCapturePreference(_main);
+        foreach (Window window in Current.Windows)
+            NativeUi.ApplyCapturePreference(window);
     }
 
     private async Task StopSessionAsync(string reason)
@@ -263,12 +285,12 @@ public partial class App : Application
         if (_exiting) return;
         if (askIfBusy && _viewModel is { IsBusy: true } && _main is { IsVisible: true })
         {
-            var answer = MessageBox.Show(_main, "DeskPilot is working on a task. Stop it and exit?", "DeskPilot",
+            var answer = MessageBox.Show(_main, "Bloqz Pilot is working on a task. Stop it and exit?", "Bloqz Pilot",
                 MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
             if (answer != MessageBoxResult.Yes) return;
         }
         _exiting = true;
-        Log.Info("DeskPilot exiting");
+        Log.Info("Bloqz Pilot exiting");
 
         try { _main?.SaveBounds(); }
         catch (Exception ex) { Log.Error("Saving the window position failed", ex); }
@@ -369,8 +391,8 @@ public partial class App : Application
         try
         {
             MessageBox.Show(
-                $"Something went wrong: {ex.Message}\n\nDeskPilot keeps running. Details were written to the log file:\n{Log.FilePath}",
-                "DeskPilot", MessageBoxButton.OK, MessageBoxImage.Warning);
+                $"Something went wrong: {ex.Message}\n\nBloqz Pilot keeps running. Details were written to the log file:\n{Log.FilePath}",
+                "Bloqz Pilot", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         catch (Exception)
         {

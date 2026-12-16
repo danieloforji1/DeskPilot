@@ -4,14 +4,16 @@ using Microsoft.Win32;
 namespace DeskPilot.Services;
 
 /// <summary>
-/// "Start with Windows": a per-user Run entry (HKCU, no admin rights needed) that starts DeskPilot
+/// "Start with Windows": a per-user Run entry (HKCU, no admin rights needed) that starts Bloqz Pilot
 /// minimized at logon. The key path and the exe path are injectable so tests never touch the real
-/// Run key.
+/// Run key. Value name is the product display name; on-disk exe remains DeskPilot.exe.
 /// </summary>
 public sealed class StartupRegistration
 {
     public const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    public const string DefaultValueName = "DeskPilot";
+    public const string DefaultValueName = "Bloqz Pilot";
+    /// <summary>Previous Run value name from upstream DeskPilot branding.</summary>
+    public const string LegacyValueName = "DeskPilot";
     public const string MinimizedArgument = "--minimized";
 
     private readonly string _keyPath;
@@ -71,12 +73,16 @@ public sealed class StartupRegistration
         using var key = Registry.CurrentUser.CreateSubKey(_keyPath, writable: true)
             ?? throw new InvalidOperationException($@"Could not open HKEY_CURRENT_USER\{_keyPath}.");
         key.SetValue(_valueName, command, RegistryValueKind.String);
+        // Migrate away from the upstream "DeskPilot" Run value if present.
+        if (!string.Equals(_valueName, LegacyValueName, StringComparison.Ordinal))
+            key.DeleteValue(LegacyValueName, throwOnMissingValue: false);
     }
 
     public void Disable()
     {
         using var key = Registry.CurrentUser.OpenSubKey(_keyPath, writable: true);
         key?.DeleteValue(_valueName, throwOnMissingValue: false);
+        key?.DeleteValue(LegacyValueName, throwOnMissingValue: false);
     }
 
     public void SetEnabled(bool enabled)

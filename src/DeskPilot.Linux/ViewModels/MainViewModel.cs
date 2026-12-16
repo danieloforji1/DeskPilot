@@ -309,7 +309,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
         HotkeyOk = registered;
         HotkeyTooltip = registered
-            ? "Press this anywhere to stop DeskPilot"
+            ? "Press this anywhere to stop Bloqz Pilot"
             : $"The stop hotkey is not active: {error}. Change it in Settings > Interface.";
         OnPropertyChanged(nameof(SendButtonTooltip));
     }

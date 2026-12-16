@@ -126,7 +126,7 @@ public sealed class SessionTests : IDisposable
 
         var second = await h.Session.SendAsync("second").WaitAsync(Wait);
         Assert.Equal(TurnOutcome.Failed, second.Outcome);
-        Assert.Equal("DeskPilot is already working on a request", second.Error);
+        Assert.Equal("Bloqz Pilot is already working on a request", second.Error);
         Assert.Single(h.Events.OfType<UserMessageEvent>());
         Assert.Empty(h.Events.OfType<TurnCompletedEvent>());
 

@@ -6,7 +6,7 @@
 #   ~/.local/share/icons/hicolor/256x256/apps/deskpilot.png
 #   ~/.local/share/icons/hicolor/128x128/apps/deskpilot.png
 #
-# Your settings (~/.config/DeskPilot) and logs (~/.local/share/DeskPilot) stay; the script says where they are.
+# Your settings (~/.config/DeskPilot) — folder name unchanged and logs (~/.local/share/DeskPilot) stay; the script says where they are.
 set -eu
 
 case "${1-}" in
@@ -46,7 +46,7 @@ do
 done
 
 if [ "$removed" -eq 0 ]; then
-  echo "DeskPilot was not installed for $(id -un) (nothing to remove)."
+  echo "Bloqz Pilot was not installed for $(id -un) (nothing to remove)."
 else
   # Same cache refresh as install.sh: refresh caches that exist, never create one.
   if [ -f "$apps_dir/mimeinfo.cache" ] && have update-desktop-database; then
@@ -56,7 +56,7 @@ else
   if [ -f "$icons_dir/icon-theme.cache" ] && have gtk-update-icon-cache; then
     gtk-update-icon-cache -q -t -f "$icons_dir" 2>/dev/null || true
   fi
-  echo "DeskPilot is uninstalled."
+  echo "Bloqz Pilot is uninstalled."
 fi
 
 kept=""
@@ -64,9 +64,9 @@ if [ -d "$config_dir/DeskPilot" ]; then kept="$kept
   $config_dir/DeskPilot (settings, API keys)"; fi
 if [ -d "$data_dir/DeskPilot" ]; then kept="$kept
   $data_dir/DeskPilot (logs)"; fi
-# DeskPilot's own "Start when I log in" setting writes this entry; the app owns it, so it is only reported.
+# Bloqz Pilot's own "Start when I log in" setting writes this entry; the app owns it, so it is only reported.
 if [ -f "$config_dir/autostart/deskpilot.desktop" ]; then kept="$kept
   $config_dir/autostart/deskpilot.desktop (the \"Start when I log in\" entry)"; fi
 if [ -n "$kept" ]; then
-  echo "Kept your DeskPilot data; delete these yourself if you no longer want them:$kept"
+  echo "Kept your Bloqz Pilot data; delete these yourself if you no longer want them:$kept"
 fi
