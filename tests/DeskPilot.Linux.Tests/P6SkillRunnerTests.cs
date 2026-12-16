@@ -151,6 +151,43 @@ public class P6SkillRunnerTests
     }
 
     [Fact]
+    public void Registry_remove_deletes_file_and_memory()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "deskpilot-skills-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var registry = new SkillRegistry(root);
+            registry.EnsureCreated(seedBuiltIns: false);
+            var skill = new SkillDefinition
+            {
+                SkillId = "skill.candidate.delete_me",
+                Name = "Delete me",
+                Purpose = "temp",
+                Application = "other",
+                Status = "candidate",
+                RiskLevel = "read",
+                Version = "1.0.0",
+                Workflow =
+                {
+                    new SkillStep { Step = 1, Op = "list_windows", Description = "noop" },
+                },
+            };
+            registry.Upsert(skill);
+            var path = Path.Combine(root, "skill.candidate.delete_me.skill.json");
+            Assert.True(File.Exists(path));
+            Assert.True(registry.Remove("skill.candidate.delete_me"));
+            Assert.Null(registry.Get("skill.candidate.delete_me"));
+            Assert.False(File.Exists(path));
+            Assert.False(registry.Remove("skill.candidate.delete_me"));
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+                Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Task_router_exact_alias_and_extracts_title()
     {
         var router = new TaskRouter();

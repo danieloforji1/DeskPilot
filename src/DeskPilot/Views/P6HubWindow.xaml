@@ -24,7 +24,11 @@
             <TabItem Header="Skills">
                 <DockPanel Margin="8">
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                        <Button Content="Refresh" Click="SkillsRefresh_Click" Style="{DynamicResource GhostButton}" DockPanel.Dock="Right" />
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                            <Button Content="Delete selected" Click="SkillsDelete_Click" Style="{DynamicResource GhostButton}" Margin="0,0,8,0"
+                                    ToolTip="Remove this skill from the local registry (candidate teach skills stay gone; built-ins may re-seed later)" />
+                            <Button Content="Refresh" Click="SkillsRefresh_Click" Style="{DynamicResource GhostButton}" />
+                        </StackPanel>
                         <TextBox x:Name="SkillFilter" Width="220" HorizontalAlignment="Left" Margin="0,0,8,0"
                                  TextChanged="SkillFilter_Changed" ToolTip="Filter by id/name" />
                     </DockPanel>

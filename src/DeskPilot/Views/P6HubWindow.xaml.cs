@@ -83,6 +83,50 @@ public partial class P6HubWindow : Window
 
     private void SkillFilter_Changed(object sender, TextChangedEventArgs e) => SkillsRefresh_Click(sender, e);
 
+    private void SkillsDelete_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            _session.P6.EnsureRegistry();
+            var registry = _session.P6.Registry;
+            if (registry == null)
+            {
+                MessageBox.Show(this, "Skill registry is not ready.", "Skills");
+                return;
+            }
+            if (SkillList.SelectedItem is not string line)
+            {
+                MessageBox.Show(this, "Select a skill in the list first.", "Skills");
+                return;
+            }
+            var id = line.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries)[0];
+            var skill = registry.Get(id);
+            if (skill == null)
+            {
+                MessageBox.Show(this, "Skill not found.", "Skills");
+                return;
+            }
+
+            var warn = skill.SkillId.StartsWith("skill.candidate.", StringComparison.OrdinalIgnoreCase)
+                ? $"Delete candidate skill `{skill.SkillId}`?\n\nThis removes it from the local registry."
+                : $"Delete skill `{skill.SkillId}`?\n\nBuilt-in / staging seeds may reappear the next time the registry is seeded.";
+            if (MessageBox.Show(this, warn, "Delete skill", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                return;
+
+            if (!registry.Remove(id))
+            {
+                MessageBox.Show(this, "Could not delete the skill file (it may already be gone).", "Skills");
+                return;
+            }
+            SkillDetail.Text = $"Deleted `{id}`.";
+            SkillsRefresh_Click(sender, e);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "Skills");
+        }
+    }
+
     private void SkillList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (SkillList.SelectedItem is not string line) return;
