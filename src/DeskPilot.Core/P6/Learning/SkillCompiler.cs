@@ -68,7 +68,12 @@ public sealed class SkillCompiler
                     continue;
                 }
                 var map = SkillOpMap.Get(t.Op)!;
-                rawSteps.Add((t.Op, t.Description, new Dictionary<string, string?>(t.Args, StringComparer.Ordinal), map.StagingOnly || t.UntestedDesktop));
+                var args = new Dictionary<string, string?>(t.Args, StringComparer.Ordinal);
+                if (!string.IsNullOrWhiteSpace(t.ElementName) &&
+                    !args.ContainsKey("element") &&
+                    !args.ContainsKey("name"))
+                    args["element"] = t.ElementName;
+                rawSteps.Add((t.Op, t.Description, args, map.StagingOnly || t.UntestedDesktop));
             }
         }
         else if (request.ToolCalls is { Count: > 0 })
@@ -168,7 +173,6 @@ public sealed class SkillCompiler
             KnownLimitations =
             {
                 "Candidate only — not production_eligible",
-                "Compiled deterministically (no LLM refine) — review for leftover demo mistakes",
                 "Do not generalize single-target edits to unrestricted bulk",
                 request.ProvenanceExperienceId != null ? "provenance:" + request.ProvenanceExperienceId : "provenance:teach_or_tools",
             },
@@ -178,11 +182,15 @@ public sealed class SkillCompiler
             Stats = new SkillStats(),
         };
 
+        var cleaned = SkillDemoCleaner.Clean(skill);
+        skill = cleaned.Skill;
+        warnings.AddRange(cleaned.Warnings);
+
         var validation = SkillValidator.Validate(skill).ToList();
         if (validation.Count > 0)
             return new CompileResult(false, skill, warnings, validation);
 
-        warnings.Add("Compiled as candidate. Do not auto-verify; test in a controlled environment.");
+        warnings.Add("Compiled as candidate. Prefer AI refine/heal for reusable {{inputs}}; do not auto-verify.");
         return new CompileResult(true, skill, warnings, Array.Empty<string>());
     }
 

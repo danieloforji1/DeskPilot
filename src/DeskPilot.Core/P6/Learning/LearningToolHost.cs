@@ -112,7 +112,7 @@ public sealed class LearningToolHost : IToolHost
                 "teach_resume" => TeachOp(p6, t => t.Resume(), "recording"),
                 "teach_status" => TeachStatus(p6),
                 "teach_remove_step" => TeachRemove(arguments, p6),
-                "teach_finish" => TeachFinish(arguments, p6),
+                "teach_finish" => await TeachFinishAsync(arguments, p6, ct).ConfigureAwait(false),
                 "teach_cancel" => TeachOp(p6, t => t.Cancel(), "cancelled"),
                 "video_register" => VideoRegister(arguments, p6),
                 "video_ingest" => VideoIngest(arguments, p6),
@@ -245,26 +245,49 @@ public sealed class LearningToolHost : IToolHost
         return _teach().RemoveStep(index) ? ToolResult.Ok($"removed step {index}") : ToolResult.Error("step not found");
     }
 
-    private ToolResult TeachFinish(JsonElement args, P6AgentSettings p6)
+    private async Task<ToolResult> TeachFinishAsync(JsonElement args, P6AgentSettings p6, CancellationToken ct)
     {
         if (!p6.TeachModeEnabled) return ToolResult.Error("Teach Mode is disabled.");
         var result = _teach().FinishAndCompile(_compiler);
         if (!result.Ok || result.Skill == null)
             return ToolResult.Error("Teach compile failed: " + string.Join("; ", result.Errors));
+
+        var skill = result.Skill;
+        var notes = result.Warnings.ToList();
+        var settings = _settings();
+        var profile = settings.ActiveProfile;
+        if (profile != null)
+        {
+            var refined = await new SkillAiRefiner().TryRefineAsync(
+                skill, skill.Purpose, skill.Application, profile, ct,
+                modelOverride: string.IsNullOrWhiteSpace(p6.SkillHealModelOverride) ? null : p6.SkillHealModelOverride)
+                .ConfigureAwait(false);
+            if (refined.Ok && refined.Skill != null)
+            {
+                skill = refined.Skill;
+                notes.AddRange(refined.Warnings);
+                notes.Add(refined.Detail);
+            }
+            else
+                notes.Add("AI refine unavailable: " + refined.Detail);
+        }
+        else
+            notes.Add("AI refine unavailable: no active provider profile.");
+
         var register = ReadBool(args, "register");
         if (register)
         {
             var registry = _registry() ?? throw new InvalidOperationException("Skill registry not ready.");
-            registry.Upsert(result.Skill);
+            registry.Upsert(skill);
         }
         try
         {
             _perf().Record(new PerformanceMetricsStore.MetricSample
             {
                 Kind = "teach_compile",
-                SkillId = result.Skill.SkillId,
+                SkillId = skill.SkillId,
                 DurationMs = 0,
-                Ops = result.Skill.Workflow.Count,
+                Ops = skill.Workflow.Count,
                 Completed = true,
                 Measured = true,
             });
@@ -272,9 +295,9 @@ public sealed class LearningToolHost : IToolHost
         catch (Exception) { }
 
         var sb = new StringBuilder();
-        sb.AppendLine($"TEACH_CANDIDATE {result.Skill.SkillId}");
-        sb.AppendLine($"status={result.Skill.Status} allows_bulk={result.Skill.AllowsBulk}");
-        foreach (var w in result.Warnings) sb.AppendLine("warning: " + w);
+        sb.AppendLine($"TEACH_CANDIDATE {skill.SkillId}");
+        sb.AppendLine($"status={skill.Status} allows_bulk={skill.AllowsBulk} steps={skill.Workflow.Count}");
+        foreach (var w in notes.Take(16)) sb.AppendLine("warning: " + w);
         sb.AppendLine(register ? "registered: true" : "registered: false");
         return ToolResult.Ok(sb.ToString().TrimEnd());
     }

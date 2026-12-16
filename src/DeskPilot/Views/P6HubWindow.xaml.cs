@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using DeskPilot.Core.Agent;
+using DeskPilot.Core.P6.Learning;
 using DeskPilot.Core.P6.Memory;
 using DeskPilot.Core.P6.Skills;
 using DeskPilot.Core.Settings;
@@ -82,6 +83,67 @@ public partial class P6HubWindow : Window
     }
 
     private void SkillFilter_Changed(object sender, TextChangedEventArgs e) => SkillsRefresh_Click(sender, e);
+
+    private async void SkillsHeal_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            _session.P6.EnsureRegistry();
+            var registry = _session.P6.Registry;
+            if (registry == null)
+            {
+                MessageBox.Show(this, "Skill registry is not ready.", "Skills");
+                return;
+            }
+            if (SkillList.SelectedItem is not string line)
+            {
+                MessageBox.Show(this, "Select a skill in the list first.", "Skills");
+                return;
+            }
+            var id = line.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries)[0];
+            var skill = registry.Get(id);
+            if (skill == null)
+            {
+                MessageBox.Show(this, "Skill not found.", "Skills");
+                return;
+            }
+
+            SkillDetail.Text = "Healing `" + id + "` (heuristic + AI when available)…";
+            var outcome = await SkillSelfHeal.HealAsync(
+                skill,
+                "Hub AI clean / heal — rewrite clipboard/coord demos into allowlisted parameterized ops.",
+                _store.Current,
+                registry,
+                register: true).ConfigureAwait(true);
+
+            if (!outcome.Ok || outcome.Healed == null)
+            {
+                MessageBox.Show(this, "Heal failed:\n" + outcome.Detail, "Skills");
+                SkillsRefresh_Click(sender, e);
+                return;
+            }
+
+            MessageBox.Show(this,
+                $"Healed skill `{outcome.Healed.SkillId}` registered.\n{outcome.Detail}\n\n" +
+                "Inputs: " + string.Join(", ", outcome.Healed.Inputs.Select(i => i.Name)) +
+                "\n\nDelete the old messy skill if you no longer need it.",
+                "Skills");
+            SkillsRefresh_Click(sender, e);
+            // Select the healed skill if listed.
+            for (var i = 0; i < SkillList.Items.Count; i++)
+            {
+                if (SkillList.Items[i] is string s && s.StartsWith(outcome.Healed.SkillId, StringComparison.Ordinal))
+                {
+                    SkillList.SelectedIndex = i;
+                    break;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "Skills");
+        }
+    }
 
     private void SkillsDelete_Click(object sender, RoutedEventArgs e)
     {

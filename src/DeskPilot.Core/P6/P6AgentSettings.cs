@@ -96,6 +96,17 @@ public sealed class P6AgentSettings
     /// </summary>
     public bool TeachAiRefineEnabled { get; set; } = true;
 
+    /// <summary>
+    /// When skill_run is rejected (staging/inputs) or fails, attempt AI/heuristic heal, register a cleaned
+    /// candidate, and tell the agent to retry with required inputs. Part of the getting-better loop.
+    /// </summary>
+    public bool SkillSelfHealEnabled { get; set; } = true;
+
+    /// <summary>
+    /// Optional stronger model id for skill refine/heal (e.g. gpt-4o, claude-opus-…). Empty = active profile model.
+    /// </summary>
+    public string SkillHealModelOverride { get; set; } = "";
+
     /// <summary>Video Learning (local ingest + optional deps). On by default; no remote download.</summary>
     public bool VideoLearningEnabled { get; set; } = true;
 

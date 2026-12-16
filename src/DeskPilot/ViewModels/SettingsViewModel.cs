@@ -774,6 +774,18 @@ public sealed class SettingsViewModel : SettingsBindableBase, IDisposable
         set => Through(Settings.P6Agent.TeachAiRefineEnabled, value, v => Settings.P6Agent.TeachAiRefineEnabled = v);
     }
 
+    public bool P6SkillSelfHealEnabled
+    {
+        get => Settings.P6Agent.SkillSelfHealEnabled;
+        set => Through(Settings.P6Agent.SkillSelfHealEnabled, value, v => Settings.P6Agent.SkillSelfHealEnabled = v);
+    }
+
+    public string P6SkillHealModelOverride
+    {
+        get => Settings.P6Agent.SkillHealModelOverride;
+        set => Through(Settings.P6Agent.SkillHealModelOverride, value ?? "", v => Settings.P6Agent.SkillHealModelOverride = v);
+    }
+
     public bool P6VideoLearningEnabled
     {
         get => Settings.P6Agent.VideoLearningEnabled;

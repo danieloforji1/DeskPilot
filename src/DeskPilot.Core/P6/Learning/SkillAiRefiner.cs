@@ -41,31 +41,55 @@ public sealed class SkillAiRefiner
         string purpose,
         string application,
         ProviderProfile profile,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        string? failureContext = null,
+        string? modelOverride = null)
     {
+        // Deterministic pre-clean so AI (or fallback) never keeps clipboard/coord demos as-is.
+        var cleaned = SkillDemoCleaner.Clean(heuristic);
+        heuristic = cleaned.Skill;
+
         if (!SupportsProfile(profile))
         {
-            return new RefineResult(false, null,
-                "AI refine needs an OpenAI-compatible, Anthropic API, or Ollama profile (Claude Code CLI cannot do a JSON-only refine yet).",
-                Array.Empty<string>());
+            return cleaned.Changed
+                ? new RefineResult(true, heuristic,
+                    "AI refine unavailable (need OpenAI-compatible / Anthropic API / Ollama). Applied heuristic demo cleaner instead.",
+                    cleaned.Warnings)
+                : new RefineResult(false, null,
+                    "AI refine needs an OpenAI-compatible, Anthropic API, or Ollama profile (Claude Code CLI cannot do a JSON-only refine yet).",
+                    cleaned.Warnings);
         }
 
         var apiKey = _resolveApiKey(profile) ?? "";
         if (profile.Kind != ProviderKind.Ollama && string.IsNullOrWhiteSpace(apiKey))
-            return new RefineResult(false, null, "No API key for the active profile — AI refine skipped.", Array.Empty<string>());
+        {
+            return cleaned.Changed
+                ? new RefineResult(true, heuristic, "No API key — applied heuristic demo cleaner.", cleaned.Warnings)
+                : new RefineResult(false, null, "No API key for the active profile — AI refine skipped.", cleaned.Warnings);
+        }
 
         var allowedOps = string.Join(", ", SkillOpMap.AllowlistedOps);
+        var nonStaging = string.Join(", ", SkillOpMap.All.Where(m => !m.StagingOnly).Select(m => m.Op));
         var draftJson = JsonSerializer.Serialize(heuristic, JsonOpts);
+        var healBlock = string.IsNullOrWhiteSpace(failureContext)
+            ? ""
+            : "\nSELF-HEAL CONTEXT (skill failed or was blocked at runtime — fix the root cause):\n" + failureContext.Trim() + "\n";
         var userPrompt =
-            "You refine a Bloqz Pilot Teach Mode skill draft into a REUSABLE candidate skill.\n" +
+            "You refine a Bloqz Pilot Teach Mode skill draft into a REUSABLE candidate skill that can run with default safety (allowStagingSkillOps=false).\n" +
             "Goals:\n" +
-            "1) Remove mistaken / exploratory / undo steps; keep the successful path only.\n" +
+            "1) Remove mistaken / exploratory / undo / clipboard rewrite / backspace cleanup steps; keep the successful intent only.\n" +
             "2) Parameterize demo-specific values (typed text, activity names, filters, window titles) as inputs with {{name}} placeholders in args.\n" +
-            "3) Prefer element names / observe_a11y over raw coordinates when element info exists; leave ui_click as untested_desktop=true when coords remain.\n" +
-            "4) Add 2–5 natural-language aliases for routing (how a user would ask next time with different values).\n" +
-            "5) status must be \"candidate\"; allows_bulk must be false; mutates_schedule false unless clearly a schedule mutation.\n" +
-            "6) Only use these ops: " + allowedOps + "\n" +
-            "7) Respond with ONLY a JSON object matching the skill schema (no markdown fences).\n\n" +
+            "3) Prefer NON-STAGING ops so skill_run works without allowStagingSkillOps: " + nonStaging + ".\n" +
+            "   - Prefer: list_windows, focus_window, observe_a11y, keyboard, ui_type, wait, wait_until, validate, propose, report.\n" +
+            "   - Avoid ui_click / drag / set_clipboard / launch / apply unless absolutely required; never keep raw x,y clicks.\n" +
+            "   - Replace ctrl+c / Backspace loops / ctrl+v demos with: focus_window → observe_a11y → keyboard ctrl+a → ui_type {{new_name}} → keyboard enter.\n" +
+            "4) Do NOT set untested_desktop on non-staging ops (focus_window, observe_a11y, ui_type, keyboard, …).\n" +
+            "5) Declare every {{placeholder}} in inputs[] with required=true when needed for skill_run.\n" +
+            "6) Add 2–5 natural-language aliases for routing.\n" +
+            "7) status must be \"candidate\"; allows_bulk must be false; mutates_schedule false unless clearly a schedule mutation.\n" +
+            "8) Only use these ops: " + allowedOps + "\n" +
+            "9) Respond with ONLY a JSON object matching the skill schema (no markdown fences).\n" +
+            healBlock + "\n" +
             "Task purpose: " + purpose + "\n" +
             "Application: " + application + "\n\n" +
             "Draft skill JSON:\n" + draftJson;
@@ -74,28 +98,47 @@ public sealed class SkillAiRefiner
         try
         {
             raw = profile.Kind == ProviderKind.AnthropicApi
-                ? await CompleteAnthropicAsync(profile, apiKey, userPrompt, ct).ConfigureAwait(false)
-                : await CompleteOpenAiAsync(profile, apiKey, userPrompt, ct).ConfigureAwait(false);
+                ? await CompleteAnthropicAsync(profile, apiKey, userPrompt, ct, modelOverride).ConfigureAwait(false)
+                : await CompleteOpenAiAsync(profile, apiKey, userPrompt, ct, modelOverride).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
-            return new RefineResult(false, null, "AI refine request failed: " + ex.Message, Array.Empty<string>());
+            return cleaned.Changed
+                ? new RefineResult(true, heuristic, "AI refine request failed (" + ex.Message + "). Kept heuristic cleaner output.", cleaned.Warnings)
+                : new RefineResult(false, null, "AI refine request failed: " + ex.Message, cleaned.Warnings);
         }
 
         if (!TryParseSkill(raw, out var skill, out var parseError) || skill == null)
-            return new RefineResult(false, null, parseError ?? "Could not parse AI skill JSON.", Array.Empty<string>());
+        {
+            return cleaned.Changed
+                ? new RefineResult(true, heuristic, (parseError ?? "parse failed") + " — kept heuristic cleaner output.", cleaned.Warnings)
+                : new RefineResult(false, null, parseError ?? "Could not parse AI skill JSON.", cleaned.Warnings);
+        }
 
         if (!TryHarden(skill, heuristic, purpose, application, out var hardenError))
-            return new RefineResult(false, null, hardenError ?? "AI skill harden failed.", Array.Empty<string>());
+        {
+            return cleaned.Changed
+                ? new RefineResult(true, heuristic, (hardenError ?? "harden failed") + " — kept heuristic cleaner output.", cleaned.Warnings)
+                : new RefineResult(false, null, hardenError ?? "AI skill harden failed.", cleaned.Warnings);
+        }
+
+        // Second cleaner pass after AI (clears leftover staging flags / coords).
+        var post = SkillDemoCleaner.Clean(skill);
+        skill = post.Skill;
 
         var errors = SkillValidator.Validate(skill).ToList();
         if (errors.Count > 0)
-            return new RefineResult(false, null, "AI skill failed validation: " + string.Join("; ", errors), Array.Empty<string>());
-
-        var warnings = new List<string>
         {
-            "AI refined for reuse: demo literals → {{inputs}}; review placeholders before production use.",
-        };
+            return cleaned.Changed
+                ? new RefineResult(true, heuristic, "AI skill failed validation: " + string.Join("; ", errors) + " — kept heuristic cleaner output.", cleaned.Warnings)
+                : new RefineResult(false, null, "AI skill failed validation: " + string.Join("; ", errors), cleaned.Warnings);
+        }
+
+        var warnings = new List<string>(cleaned.Warnings);
+        warnings.AddRange(post.Warnings);
+        warnings.Add(string.IsNullOrWhiteSpace(failureContext)
+            ? "AI refined for reuse: demo literals → {{inputs}}; prefer non-staging ops."
+            : "AI self-heal refined skill after runtime failure/block.");
         return new RefineResult(true, skill, "AI refine succeeded.", warnings);
     }
 
@@ -128,7 +171,9 @@ public sealed class SkillAiRefiner
                 return false;
             }
             var map = SkillOpMap.Get(step.Op)!;
-            if (map.StagingOnly) step.UntestedDesktop = true;
+            // Staging-only ops must be flagged; allowlisted ops must NOT carry untested_desktop
+            // or skill_run blocks them when allowStagingSkillOps is false.
+            step.UntestedDesktop = map.StagingOnly;
             cleaned.Add(step);
         }
         if (cleaned.Count == 0)
@@ -178,7 +223,7 @@ public sealed class SkillAiRefiner
         }
     }
 
-    private async Task<string> CompleteOpenAiAsync(ProviderProfile profile, string apiKey, string userPrompt, CancellationToken ct)
+    private async Task<string> CompleteOpenAiAsync(ProviderProfile profile, string apiKey, string userPrompt, CancellationToken ct, string? modelOverride = null)
     {
         var baseUrl = (profile.BaseUrl ?? "").Trim().TrimEnd('/');
         if (string.IsNullOrWhiteSpace(baseUrl))
@@ -186,9 +231,12 @@ public sealed class SkillAiRefiner
         if (!baseUrl.EndsWith("/v1", StringComparison.OrdinalIgnoreCase) && profile.Kind == ProviderKind.Ollama)
             baseUrl += "/v1";
 
+        var model = !string.IsNullOrWhiteSpace(modelOverride)
+            ? modelOverride.Trim()
+            : (string.IsNullOrWhiteSpace(profile.Model) ? "gpt-4o-mini" : profile.Model);
         var body = new JsonObject
         {
-            ["model"] = string.IsNullOrWhiteSpace(profile.Model) ? "gpt-4o-mini" : profile.Model,
+            ["model"] = model,
             ["temperature"] = 0.2,
             ["messages"] = new JsonArray
             {
@@ -222,12 +270,15 @@ public sealed class SkillAiRefiner
         return content;
     }
 
-    private async Task<string> CompleteAnthropicAsync(ProviderProfile profile, string apiKey, string userPrompt, CancellationToken ct)
+    private async Task<string> CompleteAnthropicAsync(ProviderProfile profile, string apiKey, string userPrompt, CancellationToken ct, string? modelOverride = null)
     {
         var baseUrl = string.IsNullOrWhiteSpace(profile.BaseUrl) ? "https://api.anthropic.com" : profile.BaseUrl.Trim().TrimEnd('/');
+        var model = !string.IsNullOrWhiteSpace(modelOverride)
+            ? modelOverride.Trim()
+            : (string.IsNullOrWhiteSpace(profile.Model) ? "claude-sonnet-4-20250514" : profile.Model);
         var body = new JsonObject
         {
-            ["model"] = string.IsNullOrWhiteSpace(profile.Model) ? "claude-sonnet-4-20250514" : profile.Model,
+            ["model"] = model,
             ["max_tokens"] = 4096,
             ["temperature"] = 0.2,
             ["system"] = "You are a skill compiler for Bloqz Pilot / Primavera P6 desktop automation. Output only valid skill JSON.",

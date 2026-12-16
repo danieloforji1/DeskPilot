@@ -75,6 +75,64 @@ public class P6LearningTests
     }
 
     [Fact]
+    public void Demo_cleaner_collapses_clipboard_rewrite_and_clears_staging_flags()
+    {
+        var skill = new SkillDefinition
+        {
+            SkillId = "skill.candidate.update_activity_name_to_new_format.d79eb638",
+            Name = "update activity name to new format",
+            Purpose = "update activity name to new format",
+            Application = "P6_Professional",
+            Status = "candidate",
+            RiskLevel = "medium",
+            Workflow =
+            {
+                new SkillStep
+                {
+                    Step = 1, Op = "ui_click", UntestedDesktop = true,
+                    Description = "click left 'L1 - Garage'",
+                    Args = { ["element"] = "L1 - Garage - FB Comp: Commence installation", ["x"] = "10", ["y"] = "20" },
+                },
+                new SkillStep { Step = 2, Op = "keyboard", Args = { ["keys"] = "ctrl+c" }, Description = "copy" },
+                new SkillStep { Step = 3, Op = "keyboard", Args = { ["keys"] = "Backspace" }, Description = "bs" },
+                new SkillStep { Step = 4, Op = "keyboard", Args = { ["keys"] = "Backspace" }, Description = "bs" },
+                new SkillStep
+                {
+                    Step = 5, Op = "ui_click", UntestedDesktop = true,
+                    Description = "click",
+                    Args = { ["element"] = "Commence installation" },
+                },
+                new SkillStep { Step = 6, Op = "keyboard", Args = { ["keys"] = "ctrl+v" }, Description = "paste" },
+                new SkillStep
+                {
+                    Step = 7, Op = "ui_click", UntestedDesktop = true,
+                    Description = "raw",
+                    Args = { ["x"] = "197", ["y"] = "-638" },
+                },
+                new SkillStep { Step = 8, Op = "report", Description = "done", Args = { ["message"] = "ok" } },
+            },
+        };
+
+        var cleaned = SkillDemoCleaner.Clean(skill);
+        Assert.True(cleaned.Changed);
+        Assert.DoesNotContain(cleaned.Skill.Workflow, s => s.Op == "ui_click");
+        Assert.Contains(cleaned.Skill.Workflow, s => s.Op == "focus_window" && !s.UntestedDesktop);
+        Assert.Contains(cleaned.Skill.Workflow, s => s.Op == "ui_type" &&
+            s.Args.TryGetValue("text", out var t) && t == "{{new_name}}");
+        Assert.Contains(cleaned.Skill.Inputs, i => i.Name == "new_name" && i.Required);
+        Assert.Contains(cleaned.Skill.Inputs, i => i.Name == "window_title");
+
+        // Healed path must plan under default safety (staging off).
+        var plan = new SkillRunner().Plan(cleaned.Skill, new Dictionary<string, string?>
+        {
+            ["window_title"] = "Primavera P6",
+            ["activity_name"] = "old",
+            ["new_name"] = "Commence Installation - Garage - F&B Comp L1",
+        }, new SkillRunner.RunOptions(AllowStagingOps: false));
+        Assert.True(plan.Accepted, string.Join("; ", plan.Errors));
+    }
+
+    [Fact]
     public void Ai_refiner_parses_fenced_skill_json()
     {
         var json = """

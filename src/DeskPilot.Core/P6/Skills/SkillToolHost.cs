@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using DeskPilot.Core.Abstractions;
+using DeskPilot.Core.P6.Learning;
 using DeskPilot.Core.P6.Performance;
 using DeskPilot.Core.Runtime;
 using DeskPilot.Core.Settings;
@@ -54,11 +55,14 @@ public sealed class SkillToolHost : IToolHost
                 "Validate a skill and show the deterministic execution plan without running desktop actions.",
                 """{"type":"object","properties":{"skill_id":{"type":"string","description":"Skill id, e.g. skill.desktop.list_windows"},"inputs":{"type":"object","description":"Skill input values as string fields"}},"required":["skill_id"]}"""),
             ToolSpec.Create("skill_run",
-                "Run a registered skill deterministically through Bloqz Pilot tools (SafetyGuard applies). No LLM between skill ops. Prefer verified generic desktop skills; staging/untested ops require p6Agent.allowStagingSkillOps.",
+                "Run a registered skill deterministically through Bloqz Pilot tools (SafetyGuard applies). No LLM between skill ops. Prefer verified generic desktop skills; staging/untested ops require p6Agent.allowStagingSkillOps. On block/fail, self-heal may register a cleaned candidate — retry that id with required inputs.",
                 """{"type":"object","properties":{"skill_id":{"type":"string","description":"Skill id"},"inputs":{"type":"object","description":"Skill input values as string fields"}},"required":["skill_id"]}"""),
             ToolSpec.Create("skill_route",
                 "Deterministically match a user request to a registered skill (alias/keywords). Does not invent project or activity ids.",
                 """{"type":"object","properties":{"message":{"type":"string","description":"User request text"}},"required":["message"]}"""),
+            ToolSpec.Create("skill_heal",
+                "Self-heal a broken/candidate skill: heuristic cleanup + AI refine into reusable non-staging ops with {{inputs}}. Registers a healed sibling by default. Use when skill_run is blocked or the workflow is a messy teach demo.",
+                """{"type":"object","properties":{"skill_id":{"type":"string"},"failure_context":{"type":"string","description":"Why heal is needed (blocked staging, missing inputs, wrong steps)"},"register":{"type":"boolean","description":"Upsert healed skill (default true)"}},"required":["skill_id"]}"""),
         };
     }
 
@@ -74,6 +78,7 @@ public sealed class SkillToolHost : IToolHost
             "skill_plan" => Plan(registry, arguments),
             "skill_route" => Route(registry, arguments),
             "skill_run" => await RunAsync(registry, arguments, ct).ConfigureAwait(false),
+            "skill_heal" => await HealAsync(registry, arguments, ct).ConfigureAwait(false),
             _ => ToolResult.Error($"Unknown skill tool '{name}'."),
         };
     }
@@ -133,6 +138,27 @@ public sealed class SkillToolHost : IToolHost
         return ToolResult.Ok(sb.ToString().TrimEnd());
     }
 
+    private async Task<ToolResult> HealAsync(SkillRegistry registry, JsonElement arguments, CancellationToken ct)
+    {
+        if (!TryGetSkill(registry, arguments, out var skill, out _, out var error))
+            return ToolResult.Error(error!);
+        var failure = ReadString(arguments, "failure_context")
+                      ?? "Operator requested skill_heal — clean demo mistakes into allowlisted parameterized ops.";
+        var register = !arguments.TryGetProperty("register", out var reg) ||
+                       reg.ValueKind != JsonValueKind.False;
+        var outcome = await SkillSelfHeal.HealAsync(skill!, failure, _settings(), registry, register, ct: ct)
+            .ConfigureAwait(false);
+        if (!outcome.Ok || outcome.Healed == null)
+            return ToolResult.Error("skill_heal failed: " + outcome.Detail);
+        var sb = new StringBuilder();
+        sb.AppendLine("SKILL_HEALED " + outcome.Healed.SkillId);
+        sb.AppendLine(outcome.Detail);
+        sb.AppendLine($"registered={outcome.Registered} steps={outcome.Healed.Workflow.Count} inputs={string.Join(",", outcome.Healed.Inputs.Select(i => i.Name))}");
+        foreach (var w in outcome.Warnings.Take(12)) sb.AppendLine("warning: " + w);
+        sb.AppendLine("Next: call skill_run with this skill_id and required inputs (do not invent activity ids).");
+        return ToolResult.Ok(sb.ToString().TrimEnd());
+    }
+
     private async Task<ToolResult> RunAsync(SkillRegistry registry, JsonElement arguments, CancellationToken ct)
     {
         if (!TryGetSkill(registry, arguments, out var skill, out var inputs, out var error))
@@ -143,7 +169,11 @@ public sealed class SkillToolHost : IToolHost
         var options = RunOptionsFromSettings();
         var result = await _runner.RunAsync(skill!, inputs, _desktopTools(), options, _control, ct).ConfigureAwait(false);
         if (!result.Accepted)
-            return ToolResult.Error("skill_run rejected: " + string.Join("; ", result.Errors));
+        {
+            var rejectMsg = "skill_run rejected: " + string.Join("; ", result.Errors);
+            var healNote = await MaybeSelfHealAsync(registry, skill!, rejectMsg, ct).ConfigureAwait(false);
+            return ToolResult.Error(rejectMsg + healNote);
+        }
 
         var sb = new StringBuilder();
         sb.AppendLine(result.Completed ? "SKILL_COMPLETED" : "SKILL_FAILED");
@@ -189,7 +219,38 @@ public sealed class SkillToolHost : IToolHost
             // non-fatal
         }
 
-        return result.Completed ? ToolResult.Ok(sb.ToString().TrimEnd()) : ToolResult.Error(sb.ToString().TrimEnd());
+        if (!result.Completed)
+        {
+            var healNote = await MaybeSelfHealAsync(registry, skill!, sb.ToString(), ct).ConfigureAwait(false);
+            return ToolResult.Error(sb.ToString().TrimEnd() + healNote);
+        }
+
+        return ToolResult.Ok(sb.ToString().TrimEnd());
+    }
+
+    private async Task<string> MaybeSelfHealAsync(SkillRegistry registry, SkillDefinition skill, string failureContext, CancellationToken ct)
+    {
+        var p6 = _settings().P6Agent ?? new P6AgentSettings();
+        if (!p6.SkillSelfHealEnabled) return "";
+        // Avoid heal storms on already-healed siblings.
+        if (skill.SkillId.Contains(".healed.", StringComparison.OrdinalIgnoreCase)) return "";
+
+        try
+        {
+            var outcome = await SkillSelfHeal.HealAsync(skill, failureContext, _settings(), registry, register: true, ct: ct)
+                .ConfigureAwait(false);
+            if (!outcome.Ok || outcome.Healed == null)
+                return "\nself_heal: skipped — " + outcome.Detail;
+            var inputs = string.Join(", ", outcome.Healed.Inputs.Select(i => i.Name + (i.Required ? "*" : "")));
+            return "\nSELF_HEAL_REGISTERED " + outcome.Healed.SkillId +
+                   "\nself_heal: " + outcome.Detail +
+                   "\nrequired_inputs: " + (string.IsNullOrWhiteSpace(inputs) ? "(none)" : inputs) +
+                   "\nRetry skill_run on the healed skill_id with those inputs filled from the user request. Do not narrate safety blocks as the final answer — heal first.";
+        }
+        catch (Exception ex)
+        {
+            return "\nself_heal: error — " + ex.Message;
+        }
     }
 
     private SkillRunner.RunOptions RunOptionsFromSettings()

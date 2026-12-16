@@ -39,11 +39,13 @@ public partial class TeachModeWindow : Window
 
     private TeachSession Teach => _session.P6.Teach;
 
+    private P6AgentSettings P6 => _store.Current.P6Agent ?? new P6AgentSettings();
+
     private bool TeachEnabled =>
-        (_store.Current.P6Agent?.Enabled == true) && (_store.Current.P6Agent?.TeachModeEnabled == true);
+        P6.Enabled && P6.TeachModeEnabled;
 
     private bool UserCaptureEnabled =>
-        TeachEnabled && (_store.Current.P6Agent?.TeachUserCaptureEnabled != false);
+        TeachEnabled && P6.TeachUserCaptureEnabled;
 
     private static ITeachUserCapture CreateCapture()
     {
@@ -160,7 +162,9 @@ public partial class TeachModeWindow : Window
             if (profile != null)
             {
                 var refiner = new SkillAiRefiner();
-                var refined = await refiner.TryRefineAsync(skill, purpose, application, profile).ConfigureAwait(true);
+                var healModel = string.IsNullOrWhiteSpace(P6.SkillHealModelOverride) ? null : P6.SkillHealModelOverride;
+                var refined = await refiner.TryRefineAsync(skill, purpose, application, profile, modelOverride: healModel)
+                    .ConfigureAwait(true);
                 if (refined.Ok && refined.Skill != null)
                 {
                     skill = refined.Skill;

@@ -446,7 +446,12 @@
                     <CheckBox Content="Record my mouse/keyboard in Teach Mode (authorized apps)" IsChecked="{Binding P6TeachUserCaptureEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0"
                               IsEnabled="{Binding P6TeachModeEnabled}" />
                     <TextBlock Style="{StaticResource Hint}" Text="When Teach is recording, capture your clicks and typing in authorized processes via UIA/hooks (not only agent tools). Password fields are skipped." />
-                    <TextBlock Style="{StaticResource Hint}" Text="Teach Finish always AI-refines the skill for reuse (parameterizes different entries from captured steps — no video). Needs OpenAI-compatible / Anthropic API / Ollama on the active profile; otherwise falls back to deterministic compile." />
+                    <TextBlock Style="{StaticResource Hint}" Text="Teach Finish always AI-refines the skill for reuse (parameterizes different entries from captured steps — no video). Needs OpenAI-compatible / Anthropic API / Ollama on the active profile; otherwise falls back to heuristic demo cleaner." />
+                    <CheckBox Content="Self-heal skills on skill_run block/fail (getting-better loop)" IsChecked="{Binding P6SkillSelfHealEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
+                    <TextBlock Style="{StaticResource Hint}" Text="When a skill is blocked (staging clicks / missing inputs) or fails, Bloqz Pilot cleans it into allowlisted parameterized ops and registers a healed candidate for retry." />
+                    <TextBlock Text="Skill heal model override (optional)" Style="{StaticResource FieldLabel}" />
+                    <TextBox Text="{Binding P6SkillHealModelOverride, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Skill heal model override" />
+                    <TextBlock Style="{StaticResource Hint}" Text="Empty = active profile model. Set a stronger model id (e.g. gpt-4o) for refine/heal only." />
                     <CheckBox Content="Video Learning (local ingest + optional FFmpeg/Whisper)" IsChecked="{Binding P6VideoLearningEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
                     <CheckBox Content="Performance summary (measured samples only)" IsChecked="{Binding P6PerformanceUiEnabled}" Style="{DynamicResource ToggleSwitch}" Margin="0,8,0,0" />
                     <TextBlock Text="Execution mode" Style="{StaticResource FieldLabel}" />
