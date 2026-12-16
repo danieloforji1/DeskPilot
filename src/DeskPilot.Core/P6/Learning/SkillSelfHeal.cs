@@ -70,6 +70,7 @@ public static class SkillSelfHeal
                 : "skill.candidate.healed." + skill.SkillId.Replace("skill.", "", StringComparison.Ordinal);
         }
 
+        skill.SchemaVersion = Models.P6Schema.Version;
         skill.Status = "candidate";
         skill.AllowsBulk = false;
         skill.KnownLimitations ??= new List<string>();

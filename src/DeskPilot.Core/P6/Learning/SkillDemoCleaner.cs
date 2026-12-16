@@ -13,6 +13,7 @@ public static class SkillDemoCleaner
     public static CleanResult Clean(SkillDefinition source)
     {
         var skill = Clone(source);
+        skill.SchemaVersion = Models.P6Schema.Version;
         var warnings = new List<string>();
         var changed = false;
 
@@ -35,6 +36,13 @@ public static class SkillDemoCleaner
         if (LooksLikeClipboardRewriteDemo(skill.Workflow))
         {
             skill.Workflow = BuildParameterizedEditWorkflow(skill, warnings);
+            // Drop bogus keys_N inputs left by the deterministic compiler parameterizing ctrl+c demos.
+            var before = skill.Inputs.Count;
+            skill.Inputs.RemoveAll(i =>
+                i.Name.StartsWith("keys_", StringComparison.OrdinalIgnoreCase) ||
+                i.Name.StartsWith("text_", StringComparison.OrdinalIgnoreCase));
+            if (skill.Inputs.Count != before)
+                warnings.Add("Removed parameterized keystroke inputs from the clipboard demo.");
             changed = true;
             warnings.Add("Replaced clipboard/backspace rewrite demo with focus → observe → type {{new_name}} path.");
         }
@@ -72,12 +80,17 @@ public static class SkillDemoCleaner
 
     private static bool LooksLikeClipboardRewriteDemo(IReadOnlyList<SkillStep> steps)
     {
-        var keys = steps.Where(s => s.Op == "keyboard")
-            .Select(s => (s.Args.TryGetValue("keys", out var k) ? k : null)?.Trim().ToLowerInvariant() ?? "")
-            .ToList();
-        var hasCopy = keys.Count(k => k is "ctrl+c" or "control+c") >= 1;
-        var hasPaste = keys.Count(k => k is "ctrl+v" or "control+v") >= 1;
-        var hasBackspace = keys.Count(k => k is "backspace") >= 2;
+        // Match both literal keys and compiler-parameterized keys ({{keys_N}}) via description text.
+        static string Blob(SkillStep s)
+        {
+            var keys = s.Args.TryGetValue("keys", out var k) ? k ?? "" : "";
+            return (s.Description + " " + keys).Trim().ToLowerInvariant();
+        }
+
+        var blobs = steps.Where(s => s.Op == "keyboard").Select(Blob).ToList();
+        var hasCopy = blobs.Count(b => b.Contains("ctrl+c") || b.Contains("control+c") || b.Contains("ctrl\u002bc")) >= 1;
+        var hasPaste = blobs.Count(b => b.Contains("ctrl+v") || b.Contains("control+v") || b.Contains("ctrl\u002bv")) >= 1;
+        var hasBackspace = blobs.Count(b => b.Contains("backspace")) >= 2;
         var clicks = steps.Count(s => s.Op == "ui_click");
         return hasCopy && hasPaste && (hasBackspace || clicks >= 3);
     }

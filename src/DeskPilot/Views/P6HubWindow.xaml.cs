@@ -61,6 +61,7 @@ public partial class P6HubWindow : Window
         try
         {
             _session.P6.EnsureRegistry();
+            _session.P6.Registry?.Reload();
             var filter = (SkillFilter.Text ?? "").Trim();
             SkillList.Items.Clear();
             foreach (var s in _session.P6.Registry?.List() ?? Array.Empty<SkillDefinition>())

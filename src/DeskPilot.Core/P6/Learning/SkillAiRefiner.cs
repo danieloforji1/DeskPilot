@@ -234,10 +234,18 @@ public sealed class SkillAiRefiner
         var model = !string.IsNullOrWhiteSpace(modelOverride)
             ? modelOverride.Trim()
             : (string.IsNullOrWhiteSpace(profile.Model) ? "gpt-4o-mini" : profile.Model);
+
+        // Omit temperature by default — many current models reject non-default values (HTTP 400).
+        // Only send when the active profile explicitly sets Temperature.
+        return await SendOpenAiAsync(baseUrl, apiKey, model, userPrompt, profile.Temperature, ct).ConfigureAwait(false);
+    }
+
+    private async Task<string> SendOpenAiAsync(
+        string baseUrl, string apiKey, string model, string userPrompt, double? temperature, CancellationToken ct)
+    {
         var body = new JsonObject
         {
             ["model"] = model,
-            ["temperature"] = 0.2,
             ["messages"] = new JsonArray
             {
                 new JsonObject
@@ -248,6 +256,7 @@ public sealed class SkillAiRefiner
                 new JsonObject { ["role"] = "user", ["content"] = userPrompt },
             },
         };
+        if (temperature is double t) body["temperature"] = t;
 
         using var req = new HttpRequestMessage(HttpMethod.Post, baseUrl + "/chat/completions");
         if (!string.IsNullOrWhiteSpace(apiKey))
@@ -257,7 +266,13 @@ public sealed class SkillAiRefiner
         using var resp = await _http.SendAsync(req, ct).ConfigureAwait(false);
         var payload = await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
         if (!resp.IsSuccessStatusCode)
+        {
+            // Retry once without temperature if the model rejected it.
+            if (temperature is not null &&
+                payload.Contains("temperature", StringComparison.OrdinalIgnoreCase))
+                return await SendOpenAiAsync(baseUrl, apiKey, model, userPrompt, null, ct).ConfigureAwait(false);
             throw new InvalidOperationException($"HTTP {(int)resp.StatusCode}: {Truncate(payload, 300)}");
+        }
 
         using var doc = JsonDocument.Parse(payload);
         var content = doc.RootElement
@@ -280,13 +295,14 @@ public sealed class SkillAiRefiner
         {
             ["model"] = model,
             ["max_tokens"] = 4096,
-            ["temperature"] = 0.2,
             ["system"] = "You are a skill compiler for Bloqz Pilot / Primavera P6 desktop automation. Output only valid skill JSON.",
             ["messages"] = new JsonArray
             {
                 new JsonObject { ["role"] = "user", ["content"] = userPrompt },
             },
         };
+        // Only send temperature when the profile sets one (some Claude configs reject it with thinking).
+        if (profile.Temperature is double temp) body["temperature"] = temp;
 
         using var req = new HttpRequestMessage(HttpMethod.Post, baseUrl + "/v1/messages");
         req.Headers.TryAddWithoutValidation("x-api-key", apiKey);
@@ -296,14 +312,28 @@ public sealed class SkillAiRefiner
         using var resp = await _http.SendAsync(req, ct).ConfigureAwait(false);
         var payload = await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
         if (!resp.IsSuccessStatusCode)
+        {
+            if (profile.Temperature is not null &&
+                payload.Contains("temperature", StringComparison.OrdinalIgnoreCase))
+            {
+                var retryProfile = new ProviderProfile
+                {
+                    Kind = profile.Kind,
+                    Model = model,
+                    BaseUrl = profile.BaseUrl,
+                    Temperature = null,
+                };
+                return await CompleteAnthropicAsync(retryProfile, apiKey, userPrompt, ct, model).ConfigureAwait(false);
+            }
             throw new InvalidOperationException($"HTTP {(int)resp.StatusCode}: {Truncate(payload, 300)}");
+        }
 
         using var doc = JsonDocument.Parse(payload);
         var parts = doc.RootElement.GetProperty("content");
         var sb = new StringBuilder();
         foreach (var part in parts.EnumerateArray())
         {
-            if (part.TryGetProperty("type", out var t) && t.GetString() == "text")
+            if (part.TryGetProperty("type", out var partType) && partType.GetString() == "text")
                 sb.Append(part.GetProperty("text").GetString());
         }
         var content = sb.ToString();

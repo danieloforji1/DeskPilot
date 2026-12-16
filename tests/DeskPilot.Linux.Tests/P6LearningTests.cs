@@ -75,6 +75,41 @@ public class P6LearningTests
     }
 
     [Fact]
+    public void Demo_cleaner_detects_clipboard_demo_even_when_keys_are_parameterized()
+    {
+        var skill = new SkillDefinition
+        {
+            SkillId = "skill.candidate.param_keys",
+            Name = "param keys",
+            Purpose = "update activity name",
+            Application = "P6_Professional",
+            Status = "candidate",
+            RiskLevel = "medium",
+            SchemaVersion = DeskPilot.Core.P6.Models.P6Schema.Version,
+            Inputs =
+            {
+                new SkillInput { Name = "keys_1", Type = "string", Required = true },
+                new SkillInput { Name = "keys_2", Type = "string", Required = true },
+            },
+            Workflow =
+            {
+                new SkillStep { Step = 1, Op = "ui_click", UntestedDesktop = true, Description = "click", Args = { ["element"] = "A", ["x"] = "1", ["y"] = "2" } },
+                new SkillStep { Step = 2, Op = "keyboard", Description = "press ctrl+c", Args = { ["keys"] = "{{keys_1}}" } },
+                new SkillStep { Step = 3, Op = "keyboard", Description = "press Backspace", Args = { ["keys"] = "{{keys_2}}" } },
+                new SkillStep { Step = 4, Op = "keyboard", Description = "press Backspace", Args = { ["keys"] = "{{keys_2}}" } },
+                new SkillStep { Step = 5, Op = "ui_click", UntestedDesktop = true, Description = "click", Args = { ["element"] = "B" } },
+                new SkillStep { Step = 6, Op = "keyboard", Description = "press ctrl+v", Args = { ["keys"] = "{{keys_1}}" } },
+                new SkillStep { Step = 7, Op = "ui_click", UntestedDesktop = true, Description = "click", Args = { ["element"] = "C" } },
+            },
+        };
+        var cleaned = SkillDemoCleaner.Clean(skill);
+        Assert.True(cleaned.Changed);
+        Assert.DoesNotContain(cleaned.Skill.Workflow, s => s.Op == "ui_click");
+        Assert.DoesNotContain(cleaned.Skill.Inputs, i => i.Name.StartsWith("keys_", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(cleaned.Skill.Inputs, i => i.Name == "new_name");
+    }
+
+    [Fact]
     public void Demo_cleaner_collapses_clipboard_rewrite_and_clears_staging_flags()
     {
         var skill = new SkillDefinition
