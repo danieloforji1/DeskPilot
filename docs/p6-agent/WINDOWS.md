@@ -22,9 +22,25 @@ dotnet publish src\DeskPilot\DeskPilot.csproj -c Release -r win-x64
 
 Output: `bin\publish\` (see project `PublishDir`).
 
+## Easy open (Desktop + Start menu)
+
+The app already ships with an icon (`src\DeskPilot\Assets\DeskPilot.ico`). You do not need a new logo for shortcuts.
+
+After publish, install for the current user (no admin):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File packaging\windows\install.ps1
+```
+
+That copies `DeskPilot.exe` to `%LocalAppData%\Programs\Bloqz Pilot\` and creates **Bloqz Pilot** shortcuts on the Desktop and Start menu. Uninstall:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File packaging\windows\uninstall.ps1
+```
+
 ## First run (P6 ready by default)
 
-1. Copy the published exe (or run from `bin\Release\net10.0-windows\`).
+1. Prefer the install script above, or run `bin\publish\DeskPilot.exe` directly.
 2. First launch creates `%AppData%\DeskPilot\settings.json` with P6 **on**:
    - `p6Agent.enabled`, Teach / Video / Performance, Skill Runner, vault overlay, `executionMode: auto`
    - **`autoApproveMutations: true`** — Act without asking (no scoped permission waits). SafetyGuard, stop hotkey, and failsafe corner still apply. Turn off in Settings → **P6 agent** to require approvals again.

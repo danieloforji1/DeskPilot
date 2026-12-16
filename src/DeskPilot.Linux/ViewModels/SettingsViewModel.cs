@@ -882,6 +882,12 @@ public sealed class SettingsViewModel : SettingsBindableBase, IDisposable
         set => Through(Settings.Ui.MinimizeWhileWorking, value, v => Settings.Ui.MinimizeWhileWorking = v);
     }
 
+    public bool ExcludeFromCapture
+    {
+        get => Settings.Ui.ExcludeFromCapture;
+        set => Through(Settings.Ui.ExcludeFromCapture, value, v => Settings.Ui.ExcludeFromCapture = v);
+    }
+
     public bool ShowOverlay
     {
         get => Settings.Ui.ShowOverlay;

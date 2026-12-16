@@ -194,6 +194,11 @@ public sealed class UiSettings
     public bool ShowThinking { get; set; } = true;
     public bool ShowScreenshots { get; set; } = true;
     public bool StartWithWindows { get; set; }
+    /// <summary>
+    /// When true (default on Windows), Bloqz Pilot windows are excluded from OS screenshots and
+    /// screen recording so the agent never sees its own UI. Turn off to capture the app with Snipping Tool / Win+Shift+S.
+    /// </summary>
+    public bool ExcludeFromCapture { get; set; } = true;
     public double WindowWidth { get; set; } = 980;
     public double WindowHeight { get; set; } = 720;
     public double? WindowLeft { get; set; }

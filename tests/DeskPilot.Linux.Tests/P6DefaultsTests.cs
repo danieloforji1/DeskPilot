@@ -75,7 +75,7 @@ public sealed class P6DefaultsTests
         }
         finally
         {
-            try { Directory.Delete(root, recursive: true); } catch (IOException) { }
+            DeleteTree(root);
         }
     }
 
@@ -113,7 +113,7 @@ public sealed class P6DefaultsTests
         finally
         {
             AppPaths.OverrideRoot(null);
-            try { Directory.Delete(temp, recursive: true); } catch (IOException) { }
+            DeleteTree(temp);
         }
     }
 
@@ -201,10 +201,29 @@ public sealed class P6DefaultsTests
             File.WriteAllText(System.IO.Path.Combine(Path, "AGENT_SYSTEM_PROMPT.md"), "You are a P6 specialist.\n");
         }
 
-        public void Dispose()
+        public void Dispose() => DeleteTree(Path);
+    }
+
+    /// <summary>
+    /// Git clone marks pack files read-only. <see cref="Directory.Delete(string, bool)"/> then throws
+    /// <see cref="UnauthorizedAccessException"/> on Windows unless those attributes are cleared first.
+    /// </summary>
+    private static void DeleteTree(string path)
+    {
+        if (!Directory.Exists(path)) return;
+        foreach (var file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
         {
-            try { Directory.Delete(Path, recursive: true); }
-            catch (IOException) { /* best-effort */ }
+            try
+            {
+                var attrs = File.GetAttributes(file);
+                if ((attrs & FileAttributes.ReadOnly) != 0)
+                    File.SetAttributes(file, attrs & ~FileAttributes.ReadOnly);
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
+        try { Directory.Delete(path, recursive: true); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
 }

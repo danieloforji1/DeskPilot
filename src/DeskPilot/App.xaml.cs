@@ -75,6 +75,7 @@ public partial class App : Application
             bool startMinimized = args.Any(a => string.Equals(a, MinimizedSwitch, StringComparison.OrdinalIgnoreCase));
 
             _store = new SettingsStore();
+            NativeUi.ExcludeOwnWindowsFromCapture = _store.Current.Ui.ExcludeFromCapture;
             var desktop = DesktopFactory.CreateDefault();
             _overlay = new OverlayController(Dispatcher, _store);
             var confirmation = new WpfUserConfirmation(Dispatcher);
@@ -249,7 +250,18 @@ public partial class App : Application
     {
         if (_exiting || _store == null) return;
         if (!string.Equals(_store.Current.Ui.StopHotkey, _registeredHotkey, StringComparison.Ordinal)) RegisterStopHotkey();
+        SyncCaptureExclusion();
         _overlay?.ApplySettings();
+    }
+
+    /// <summary>Keeps Win32 capture affinity in sync with Settings → Interface.</summary>
+    private void SyncCaptureExclusion()
+    {
+        if (_store == null) return;
+        NativeUi.ExcludeOwnWindowsFromCapture = _store.Current.Ui.ExcludeFromCapture;
+        if (_main != null) NativeUi.ApplyCapturePreference(_main);
+        foreach (Window window in Current.Windows)
+            NativeUi.ApplyCapturePreference(window);
     }
 
     private async Task StopSessionAsync(string reason)

@@ -11,6 +11,12 @@ public static class NativeUi
     private const uint WDA_NONE = 0x0;
     private const uint WDA_EXCLUDEFROMCAPTURE = 0x11;
 
+    /// <summary>
+    /// Current preference from settings. When true, new windows are hidden from Snipping Tool /
+    /// Win+Shift+S / screen share so the agent does not see Bloqz Pilot UI.
+    /// </summary>
+    public static bool ExcludeOwnWindowsFromCapture { get; set; } = true;
+
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(nint hwnd, int attribute, ref int value, int size);
 
@@ -27,8 +33,8 @@ public static class NativeUi
     }
 
     /// <summary>
-    /// Hides the window from screenshots and screen recording (Windows 10 2004+), so the agent never
-    /// sees DeskPilot's own UI. The user still sees it normally. Call from SourceInitialized or later.
+    /// Hides or shows the window in screenshots and screen recording (Windows 10 2004+).
+    /// The user still sees it on screen either way. Call from SourceInitialized or later.
     /// </summary>
     public static bool ExcludeFromCapture(Window window, bool exclude = true)
     {
@@ -37,16 +43,21 @@ public static class NativeUi
         return SetWindowDisplayAffinity(hwnd, exclude ? WDA_EXCLUDEFROMCAPTURE : WDA_NONE);
     }
 
-    /// <summary>Applies both helpers once the window has a handle.</summary>
-    public static void Prepare(Window window, bool excludeFromCapture = true)
+    /// <summary>Applies both helpers once the window has a handle, using the current capture preference.</summary>
+    public static void Prepare(Window window, bool? excludeFromCapture = null)
     {
+        var exclude = excludeFromCapture ?? ExcludeOwnWindowsFromCapture;
         void Apply()
         {
             ApplyDarkTitleBar(window);
-            if (excludeFromCapture) ExcludeFromCapture(window);
+            ExcludeFromCapture(window, exclude);
         }
 
         if (new WindowInteropHelper(window).Handle != 0) Apply();
         else window.SourceInitialized += (_, _) => Apply();
     }
+
+    /// <summary>Re-applies capture exclusion to an open window after settings change.</summary>
+    public static void ApplyCapturePreference(Window window) =>
+        ExcludeFromCapture(window, ExcludeOwnWindowsFromCapture);
 }

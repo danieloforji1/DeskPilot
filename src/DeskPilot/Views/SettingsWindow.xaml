@@ -628,6 +628,8 @@
                     <TextBlock Style="{StaticResource Hint}" Text="Shows the Advanced page: the system prompt editor and raw provider options such as extra arguments, headers and request JSON." />
 
                     <CheckBox Content="Minimize Bloqz Pilot while the agent works" IsChecked="{Binding MinimizeWhileWorking}" Style="{DynamicResource ToggleSwitch}" Margin="0,16,0,0" />
+                    <CheckBox Content="Hide Bloqz Pilot windows from screenshots and screen share" IsChecked="{Binding ExcludeFromCapture}" Style="{DynamicResource ToggleSwitch}" Margin="0,12,0,0" />
+                    <TextBlock Style="{StaticResource Hint}" Text="On by default so the agent never sees or clicks Bloqz Pilot itself. Turn off when you need Snipping Tool / Win+Shift+S to capture this app (the agent may then see its own windows)." />
                     <CheckBox Content="Show the floating status overlay" IsChecked="{Binding ShowOverlay}" Style="{DynamicResource ToggleSwitch}" Margin="0,12,0,0" />
                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0" IsEnabled="{Binding ShowOverlay}">
                         <TextBlock Text="Position" VerticalAlignment="Center" Margin="0,0,10,0" />

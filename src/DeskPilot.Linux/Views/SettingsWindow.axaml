@@ -575,6 +575,8 @@
                     <TextBlock Classes="hint" Text="Shows the Advanced page: the system prompt editor and raw provider options such as extra arguments, headers and request JSON." />
 
                     <CheckBox Content="Minimize Bloqz Pilot while the agent works" IsChecked="{Binding MinimizeWhileWorking}" Classes="option" Margin="0,16,0,0" />
+                    <CheckBox Content="Hide Bloqz Pilot windows from screenshots and screen share" IsChecked="{Binding ExcludeFromCapture}" Classes="option" Margin="0,12,0,0" />
+                    <TextBlock Classes="hint" Text="On by default so the agent never sees or clicks Bloqz Pilot itself. Turn off when you need to capture this app (the agent may then see its own windows)." TextWrapping="Wrap" />
                     <CheckBox Content="Show the floating status overlay" IsChecked="{Binding ShowOverlay}" Classes="option" />
                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0" Spacing="10" IsEnabled="{Binding ShowOverlay}">
                         <TextBlock Text="Position" VerticalAlignment="Center" />
